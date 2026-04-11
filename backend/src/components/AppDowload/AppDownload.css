@@ -1,0 +1,47 @@
+.app-download {
+    margin: auto;
+    /* Reduced margin-top so it sits closer to the food list */
+    margin-top: 50px; 
+    margin-bottom: 50px;
+    width: 100%;
+    text-align: center;
+    font-weight: 600;
+}
+
+.app-download p {
+    /* Made the font size more balanced */
+    font-size: max(2vw, 24px);
+    line-height: 1.4;
+    color: #262626;
+}
+
+.app-download-platforms {
+    display: flex;
+    justify-content: center;
+    /* Added gap for better breathing room */
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.app-download-platforms img {
+    /* Reduced size so they don't cover a large part of the screen */
+    width: 140px; 
+    height: auto;
+    transition: 0.3s ease-in-out;
+    cursor: pointer;
+}
+
+.app-download-platforms img:hover {
+    /* Subtle hover effect instead of a giant jump */
+    transform: translateY(-5px);
+}
+
+/* Added responsiveness for mobile phones */
+@media (max-width: 750px) {
+    .app-download-platforms img {
+        width: 120px;
+    }
+    .app-download p {
+        font-size: 20px;
+    }
+}

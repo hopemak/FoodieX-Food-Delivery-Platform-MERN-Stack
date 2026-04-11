@@ -1,0 +1,24 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Outfit', sans-serif; /* High-end food apps use 'Outfit' or 'Poppins' */
+}
+
+body {
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* This is the secret to the layout in your photo */
+.app {
+  width: 80%;
+  margin: auto;
+}
+html {
+  scroll-behavior: smooth;
+}
