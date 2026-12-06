@@ -3,8 +3,10 @@ import { StoreContext } from '../../context/StoreContext'
 import FoodItem from '../../components/FoodItem/FoodItem'
 import { useLang } from '../../i18n/LanguageContext'
 import { useAuth } from '../../context/AuthContext'
+import usePageTitle from '../../hooks/usePageTitle'
 
 const Favorites = () => {
+  usePageTitle('Favourites');
   const { food_list, favorites } = useContext(StoreContext)
   const { t } = useLang()
   const { user } = useAuth()

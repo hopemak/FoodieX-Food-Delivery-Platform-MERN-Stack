@@ -5,8 +5,10 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { formatBirr, DELIVERY_FEE } from '../../config'
 import { useLang } from '../../i18n/LanguageContext'
+import usePageTitle from '../../hooks/usePageTitle'
 
-const Cart = ({ setShowLogin }) => {  // 👈 accept setShowLogin as prop
+const Cart = ({ setShowLogin }) => {
+  usePageTitle('Cart');  // 👈 accept setShowLogin as prop
   const { cartItems, food_list, removeFromCart, getTotalCartAmount } = useContext(StoreContext)
   const { user } = useAuth()
   const { t } = useLang()

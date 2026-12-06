@@ -176,3 +176,23 @@ export const getOrderById = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+// Customer cancels their own order — only allowed while still pending
+export const cancelOrder = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (order.user.toString() !== req.user._id.toString()) {
+      return res.status(401).json({ message: "Not authorized" });
+    }
+    if (order.status !== "pending") {
+      return res.status(400).json({ message: "Only pending orders can be cancelled." });
+    }
+    order.status = "cancelled";
+    await order.save();
+    res.json({ message: "Order cancelled successfully." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};

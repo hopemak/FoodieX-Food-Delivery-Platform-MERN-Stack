@@ -1,27 +1,40 @@
-import React, { useState } from "react"; 
+import React, { useState } from "react";
 import "./home.css";
-import Header from "../../components/Header/Header"; 
+import Header from "../../components/Header/Header";
 import FoodDisplay from "../../components/FoodDisplay/FoodDisplay";
-import Menu from "../../pages/menu/menu"
-// --- ADDED THE NEW IMPORT HERE ---
+import Menu from "../../pages/menu/menu";
 import AppDownload from "../../components/AppDowload/AppDownload";
+import WhyUs from "../../components/WhyUs/WhyUs";
+import Testimonials from "../../components/Testimonials/Testimonials";
+import SpecialOffer from "../../components/SpecialOffer/SpecialOffer";
+import FeaturedItems from "../../components/FeaturedItems/FeaturedItems";
+import usePageTitle from "../../hooks/usePageTitle";
 
 const Home = () => {
   const [category, setCategory] = useState("All");
+  usePageTitle("Home — Fresh Coffee & Food Delivery");
 
   return (
     <div className="home-page">
-      <Header /> 
-      
+
+      <Header />
+
+      <SpecialOffer />
+
+      <FeaturedItems />
+
       <div id='explore-menu'>
         <Menu category={category} setCategory={setCategory} />
       </div>
 
       <FoodDisplay category={category} />
 
-      {/* --- REPLACED THE EMPTY DIV WITH THE ACTUAL COMPONENT --- */}
+      <Testimonials />
+
+      <WhyUs />
+
       <AppDownload />
-      
+
     </div>
   );
 };

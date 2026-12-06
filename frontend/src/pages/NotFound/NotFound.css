@@ -1,0 +1,27 @@
+.notfound-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+  padding: 40px 20px;
+  gap: 12px;
+}
+.notfound-emoji { font-size: 4rem; }
+.notfound-page h1 { font-size: 72px; font-weight: 800; color: var(--gold); line-height: 1; }
+.notfound-page h2 { font-size: 24px; font-weight: 700; color: var(--brown); }
+.notfound-page p  { font-size: 15px; color: #6b4f3a; max-width: 320px; line-height: 1.6; }
+.notfound-page button {
+  margin-top: 8px;
+  padding: 13px 32px;
+  background: var(--brown);
+  color: var(--cream);
+  border: none;
+  border-radius: 50px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.notfound-page button:hover { background: var(--gold); color: var(--brown); transform: translateY(-2px); }

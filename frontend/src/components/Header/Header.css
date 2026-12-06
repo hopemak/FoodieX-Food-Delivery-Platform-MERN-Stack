@@ -1,15 +1,9 @@
 .header {
-    /* Height is essential; if this is 0, the image won't show */
     height: 34vw;
-    min-height: 250px; 
-    
-    /* Since .app has margin: auto, we just need top/bottom margin here */
-    margin: 30px 0;
-
-    /* Try the root path first. If it fails, we will import it in JSX */
+    min-height: 300px;
+    margin: 30px 0;        /* original spacing */
     background: url('/header_img.png') no-repeat center;
-    background-size: contain;
-    
+    background-size: cover; /* cover so image fills the full rectangle */
     position: relative;
     border-radius: 20px;
 }
@@ -23,26 +17,75 @@
     max-width: 50%;
     bottom: 10%;
     left: 6vw;
+    z-index: 2;
 }
 
 .header-contents h2 {
-    font-weight: 500;
+    font-weight: 700;
     color: white;
     font-size: max(4.5vw, 22px);
+    line-height: 1.15;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
 }
 
 .header-contents p {
-    color: white;
-    font-size: 1vw;
+    color: rgba(255,255,255,0.88);
+    font-size: max(1.1vw, 14px);
+    line-height: 1.6;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.3);
 }
 
 .header-contents button {
     border: none;
-    color: #747474;
-    font-weight: 500;
-    padding: 1vw 2.3vw;
-    background-color: white;
+    color: var(--brown);
+    font-weight: 700;
+    padding: max(0.9vw, 11px) max(2.2vw, 22px);
+    background: var(--gold);
     font-size: max(1vw, 13px);
     border-radius: 50px;
     cursor: pointer;
+    box-shadow: 0 4px 18px rgba(200,150,75,0.45);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.header-contents button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(200,150,75,0.55);
+    background: var(--gold-light, #e8b96a);
+}
+
+/* Stats strip */
+.header-stats {
+    display: flex;
+    gap: 28px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+.header-stat {
+    display: flex;
+    flex-direction: column;
+}
+.header-stat-number {
+    font-size: max(1.6vw, 20px);
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+}
+.header-stat-label {
+    font-size: max(0.75vw, 11px);
+    color: rgba(255,255,255,0.65);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-top: 2px;
+}
+
+@media (max-width: 768px) {
+    .header { height: 52vw; min-height: 280px; }
+    .header-contents { max-width: 80%; }
+    .header-stats { gap: 16px; }
+}
+
+@media (max-width: 480px) {
+    .header { height: 65vw; min-height: 240px; }
+    .header-contents { max-width: 90%; left: 4vw; }
+    .header-contents h2 { font-size: max(6vw, 20px); }
 }

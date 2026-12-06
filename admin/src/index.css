@@ -170,3 +170,11 @@ h2, h3, p.title { color: var(--brown); }
 .bar-label { font-size: 12px; font-weight: 700; color: var(--brown); }
 .top-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #e3d6bd; font-size: 14px; }
 .top-row:last-child { border-bottom: none; }
+
+/* ===== Design polish (matches the shop) ===== */
+body, input, button, textarea, select { font-family: "Poppins", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, h4 { font-family: "Playfair Display", Georgia, serif; }
+.order.add > h3, .dashboard > h3 { position: relative; padding-bottom: 8px; }
+.order.add > h3::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 6px; border-radius: 4px; background: var(--gold); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+::selection { background: var(--gold); color: var(--brown); }

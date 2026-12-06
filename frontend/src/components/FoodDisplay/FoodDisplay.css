@@ -40,7 +40,49 @@
     background-color: white; /* Contrast for the icons */
 }
 
-.food-item-counter img {
-    width: 30px; /* Adjust size based on your icon resolution */
-    cursor: pointer;
+.food-display-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 60px 20px;
+  text-align: center;
+}
+.food-display-empty span { font-size: 2.5rem; }
+.food-display-empty p  { font-size: 15px; color: #6b4f3a; font-weight: 500; }
+.food-display-empty small { font-size: 13px; color: #9a826a; }
+
+/* Skeleton card */
+.food-skeleton {
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(59,36,24,0.07);
+  background: white;
+}
+.food-skeleton-img {
+  width: 100%;
+  padding-top: 70%;
+  background: linear-gradient(90deg, #f0e4d0 25%, #fdf8f2 50%, #f0e4d0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+.food-skeleton-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.food-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0e4d0 25%, #fdf8f2 50%, #f0e4d0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+.food-skeleton-line.wide  { width: 70%; }
+.food-skeleton-line       { width: 90%; }
+.food-skeleton-line.short { width: 40%; }
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }

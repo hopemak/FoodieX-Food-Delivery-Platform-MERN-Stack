@@ -1,0 +1,102 @@
+/* ── Contact Section ─────────────────────────────────────── */
+.contact-section {
+  background: var(--cream-dark);
+  padding: 80px 0;
+  /* full-bleed */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.contact-inner {
+  width: min(90%, 1280px);
+  margin: 0 auto;
+}
+
+.contact-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.contact-eyebrow {
+  display: inline-block;
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+
+.contact-header h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 700;
+  color: var(--brown);
+  margin-bottom: 10px;
+}
+
+.contact-header p {
+  color: var(--gray-500);
+  font-size: 1rem;
+}
+
+/* Cards grid */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.contact-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+.contact-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.contact-card-icon {
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+}
+
+.contact-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--brown);
+}
+
+.contact-card p {
+  font-size: .93rem;
+  color: var(--gray-600);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.contact-card a {
+  color: var(--brown);
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+.contact-card a:hover { color: var(--gold); }
+
+.contact-link {
+  color: var(--gold) !important;
+  font-weight: 600 !important;
+  font-size: .88rem;
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .contact-section { padding: 56px 0; }
+  .contact-grid { grid-template-columns: 1fr; }
+}

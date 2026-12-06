@@ -53,6 +53,6 @@
 
 /* The active red border from your reference image */
 .explore-menu-list-item .active {
-  border: 4px solid tomato;
+  border: 4px solid var(--accent);
   padding: 2px;
 }

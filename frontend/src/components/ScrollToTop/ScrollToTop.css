@@ -1,0 +1,32 @@
+.scroll-top-btn {
+  position: fixed !important;
+  bottom: 32px !important;
+  left: 32px !important;
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 50% !important;
+  background: var(--brown) !important;
+  color: var(--cream) !important;
+  border: 2px solid var(--gold) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  z-index: 998 !important;
+  box-shadow: 0 4px 16px rgba(59,36,24,0.35) !important;
+  transition: transform 0.2s, background 0.2s !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  animation: popIn 0.3s ease !important;
+}
+.scroll-top-btn:hover {
+  background: var(--gold) !important;
+  color: var(--brown) !important;
+  transform: translateY(-3px) !important;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}

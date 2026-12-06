@@ -7,6 +7,7 @@ import List from './pages/List/List'
 import Order from './pages/Order/Order'
 import Dashboard from './pages/Dashboard/Dashboard'
 import Reviews from './pages/Reviews/Reviews'
+import Messages from './pages/Messages/Messages'
 import { SITE_URL } from './config'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
@@ -55,6 +56,11 @@ const AppContent = () => {
           <Route path="/reviews" element={
             <ProtectedRoute>
               <Reviews />
+            </ProtectedRoute>
+          } />
+          <Route path="/messages" element={
+            <ProtectedRoute>
+              <Messages />
             </ProtectedRoute>
           } />
           <Route path="/dashboard" element={

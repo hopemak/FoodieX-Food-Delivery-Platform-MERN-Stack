@@ -8,6 +8,8 @@ import orderRouter from "./routes/orderRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import favoriteRouter from "./routes/favoriteRoutes.js";
 import reviewRouter from "./routes/reviewRoutes.js";
+import dashboardRouter from "./routes/dashboardRoutes.js";
+import contactRouter from "./routes/contactRoutes.js";
 
 dotenv.config();
 connectDB();
@@ -24,6 +26,8 @@ app.use("/api/orders", orderRouter);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/favorites", favoriteRouter);
 app.use("/api/reviews", reviewRouter);
+app.use("/api/dashboard", dashboardRouter);
+app.use("/api/contact", contactRouter);
 app.use("/images", express.static("uploads"));
 
 app.get("/", (req, res) => {

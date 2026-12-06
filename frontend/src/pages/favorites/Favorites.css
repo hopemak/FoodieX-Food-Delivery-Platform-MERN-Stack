@@ -1,0 +1,43 @@
+/* ── Favorites Page ──────────────────────────────────────── */
+.favorites-page {
+  padding: 48px 0 80px;
+}
+
+.favorites-header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.favorites-header h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 700;
+  color: var(--brown);
+}
+
+.favorites-header p {
+  font-size: .93rem;
+  color: var(--gray-400);
+}
+
+.favorites-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.favorites-empty span {
+  font-size: 3.5rem;
+}
+
+.favorites-empty p {
+  font-size: 1rem;
+  color: var(--gray-500);
+  max-width: 320px;
+  line-height: 1.6;
+}

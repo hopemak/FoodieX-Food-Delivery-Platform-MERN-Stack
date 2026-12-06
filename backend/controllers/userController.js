@@ -75,3 +75,30 @@ export const getUserProfile = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+export const updateUserProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const { name, currentPassword, newPassword } = req.body;
+
+    if (name) user.name = name.trim();
+
+    if (newPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({ message: "Current password is required to set a new one." });
+      }
+      const match = await user.matchPassword(currentPassword);
+      if (!match) return res.status(400).json({ message: "Current password is incorrect." });
+      if (newPassword.length < 6) return res.status(400).json({ message: "New password must be at least 6 characters." });
+      user.password = newPassword;
+    }
+
+    await user.save();
+    res.json({ _id: user._id, name: user.name, email: user.email, isAdmin: user.isAdmin });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};

@@ -9,6 +9,7 @@ const StoreContextProvider = (props) => {
 
     // Menu comes from the database; the static list is only a fallback
     const [food_list, setFoodList] = useState(static_food_list);
+    const [foodLoading, setFoodLoading] = useState(true);
     useEffect(() => {
         axios.get(`${API_URL}/api/food/list`)
             .then((res) => {
@@ -22,7 +23,8 @@ const StoreContextProvider = (props) => {
                     })));
                 }
             })
-            .catch((err) => console.error("Could not load menu", err));
+            .catch((err) => console.error("Could not load menu", err))
+            .finally(() => setFoodLoading(false));
     }, []);
     
     // --- Added Search State Here ---
@@ -106,7 +108,8 @@ const StoreContextProvider = (props) => {
         setSearch,
         clearCart,
         ratings,
-        refreshRatings
+        refreshRatings,
+        foodLoading
     };
 
     return (

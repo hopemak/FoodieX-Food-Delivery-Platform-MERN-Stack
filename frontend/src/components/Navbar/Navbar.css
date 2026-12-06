@@ -34,13 +34,13 @@
 }
 
 .navbar-menu a.active {
-  color: tomato;
-  border-bottom: 2px solid tomato;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
   padding-bottom: 5px;
 }
 
 .navbar-menu a:hover {
-  color: tomato;
+  color: var(--accent);
 }
 
 .navbar-right {
@@ -70,7 +70,7 @@
 }
 
 .search-input:focus {
-  border-bottom: 2px solid tomato;
+  border-bottom: 2px solid var(--accent);
 }
 
 .search-icon {
@@ -96,7 +96,7 @@
   right: -5px;
   width: 12px;
   height: 12px;
-  background: tomato;
+  background: var(--accent);
   border-radius: 50%;
 }
 
@@ -108,13 +108,13 @@
 }
 
 .my-orders-link:hover {
-  color: tomato;
+  color: var(--accent);
 }
 
 .logout-btn {
   background: none;
-  border: 1px solid tomato;
-  color: tomato;
+  border: 1px solid var(--accent);
+  color: var(--accent);
   padding: 5px 15px;
   border-radius: 20px;
   cursor: pointer;
@@ -125,12 +125,12 @@
 }
 
 .logout-btn:hover {
-  background: tomato;
+  background: var(--accent);
   color: white;
 }
 
 button {
-  background: tomato;
+  background: var(--accent);
   color: white;
   border: none;
   padding: 8px 20px;
@@ -142,8 +142,29 @@ button {
 }
 
 button:hover {
-  background: #ff6347;
+  background: var(--accent);
 }
+
+/* Hamburger button — hidden on desktop */
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px !important;
+  flex-shrink: 0;
+}
+.hamburger-btn span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: var(--cream);
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.hamburger-btn:hover span { background: var(--gold); }
 
 /* Mobile Responsiveness */
 @media (max-width: 1024px) {
@@ -165,23 +186,22 @@ button:hover {
     flex-wrap: wrap;
     padding: 10px;
   }
-  
   .navbar-menu {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-    margin-top: 10px;
-    gap: 20px;
-    flex: auto;
+    display: none; /* hidden — mobile drawer handles nav */
   }
-  
   .navbar-right {
     gap: 10px;
   }
-  
   .navbar-search-container {
     width: 150px;
   }
+  /* Show hamburger on mobile */
+  .hamburger-btn { display: flex; }
+  /* Hide desktop-only links on mobile */
+  .my-orders-link { display: none; }
+  .logout-btn { display: none; }
+  .navbar button:not(.hamburger-btn) { display: none; }
+  .lang-select { display: none; }
 }
 
 @media (max-width: 480px) {

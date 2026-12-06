@@ -4,36 +4,47 @@ import { assets } from '../../assets/assets'
 import { formatBirr } from '../../config'
 import ReviewsModal from '../Reviews/ReviewsModal'
 import { useLang } from '../../i18n/LanguageContext'
-import { StoreContext } from '../../context/StoreContext' // Fixed Path
+import { StoreContext } from '../../context/StoreContext'
+import { useToast } from '../Toast/Toast'
 
 const FoodItem = ({ id, name, price, description, image }) => {
-  
-  // Connect to the "Brain"
-  const { cartItems, addToCart, removeFromCart, ratings } = useContext(StoreContext);
-  const { favorites, toggleFavorite } = useContext(StoreContext);
-  const isFav = favorites.includes(String(id));
+  const { cartItems, addToCart, removeFromCart, ratings, favorites, toggleFavorite } = useContext(StoreContext)
+  const { t } = useLang()
+  const { show } = useToast()
+  const [showReviews, setShowReviews] = useState(false)
+
+  const isFav = favorites.includes(String(id))
+  const r = ratings?.[id]
+
+  const handleAddToCart = () => {
+    addToCart(id)
+    show(`${name} added to cart`, 'success', 2000)
+  }
+
   const onHeart = async () => {
-    const ok = await toggleFavorite(id);
-    if (!ok) alert(t('loginToFavorite'));
-  };
-  const { t } = useLang();
-  const [showReviews, setShowReviews] = useState(false);
-  const r = ratings?.[id];
+    const ok = await toggleFavorite(id)
+    if (!ok) {
+      show(t('loginToFavorite'), 'info')
+    } else {
+      show(isFav ? 'Removed from favorites' : `${name} saved to favorites`, isFav ? 'info' : 'success', 2000)
+    }
+  }
 
   return (
     <div className='food-item'>
       <div className="food-item-img-container">
-        <img className='food-item-image' src={image} alt="" />
-        <button type="button" className={isFav ? 'heart-btn on' : 'heart-btn'} onClick={onHeart} aria-label="favorite">{isFav ? '♥' : '♡'}</button>
-        
-        {/* ADDED THIS: The icon logic */}
+        <img className='food-item-image' src={image} alt={name} />
+        <button type="button" className={isFav ? 'heart-btn on' : 'heart-btn'} onClick={onHeart} aria-label="favorite">
+          {isFav ? '♥' : '♡'}
+        </button>
+
         {!cartItems[id]
-            ? <img className='add' onClick={() => addToCart(id)} src={assets.add_icon_white} alt="" />
-            : <div className='food-item-counter'>
-                <img onClick={() => removeFromCart(id)} src={assets.remove_icon_red} alt="" />
-                <p>{cartItems[id]}</p>
-                <img onClick={() => addToCart(id)} src={assets.add_icon_green} alt="" />
-              </div>
+          ? <img className='add' onClick={handleAddToCart} src={assets.add_icon_white} alt="Add" />
+          : <div className='food-item-counter'>
+              <img onClick={() => removeFromCart(id)} src={assets.remove_icon_red} alt="Remove" />
+              <p>{cartItems[id]}</p>
+              <img onClick={handleAddToCart} src={assets.add_icon_green} alt="Add more" />
+            </div>
         }
       </div>
 
@@ -52,4 +63,4 @@ const FoodItem = ({ id, name, price, description, image }) => {
   )
 }
 
-export default FoodItem;
+export default FoodItem

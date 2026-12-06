@@ -2,52 +2,68 @@ import React, { useState, useEffect } from 'react'
 import Navbar from './components/Navbar/Navbar'
 import Home from './pages/home/home'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import Menu from './pages/menu/menu'
 import Cart from './pages/cart/cart'
 import LoginPopup from './components/LoginPopup/LoginPopup'
 import Footer from './components/Footer/Footer'
 import Order from './pages/order/Order'
 import MyOrders from './pages/MyOrders/MyOrders'
 import Favorites from './pages/favorites/Favorites'
+import Profile from './pages/profile/Profile'
+import About from './pages/about/About'
+import OrderConfirm from './pages/OrderConfirm/OrderConfirm'
+import NotFound from './pages/NotFound/NotFound'
+import AdminDashboard from './pages/AdminDashboard/AdminDashboard'
 import { useAuth } from './context/AuthContext'
 import './brand.css'
-import { LanguageProvider, useLang } from './i18n/LanguageContext'
+import { LanguageProvider } from './i18n/LanguageContext'
 import ContactSection from './components/ContactSection/ContactSection'
+import { ToastProvider } from './components/Toast/Toast'
+import ScrollToTop from './components/ScrollToTop/ScrollToTop'
+import PromoBar from './components/PromoBar/PromoBar'
+import Contact from './pages/contact/Contact'
 
 function App() {
   const [showLogin, setShowLogin] = useState(false)
   const { user } = useAuth()
   const location = useLocation()
 
-  // The admin panel sends people here with ?login=1 when they need to sign in
+  // Scroll to top on every route change
+  useEffect(() => { window.scrollTo(0, 0) }, [location.pathname])
+
   useEffect(() => {
     if (new URLSearchParams(location.search).get('login')) setShowLogin(true)
   }, [location.search])
 
-  // Hide navbar only on /cart when user is NOT logged in
   const hideNavbar = location.pathname === '/cart' && !user
 
   return (
     <LanguageProvider>
-      {showLogin && <LoginPopup setShowLogin={setShowLogin} />}
+      <ToastProvider>
+        {showLogin && <LoginPopup setShowLogin={setShowLogin} />}
 
-      <div className='app'>
-        {/* Render navbar only if hideNavbar is false */}
-        {!hideNavbar && <Navbar setShowLogin={setShowLogin} />}
-        
-        <Routes>
-          <Route path='/' element={<Home />} />
-          <Route path='/menu' element={<Menu />} />
-          {/* 👇 Only one cart route – with setShowLogin prop */}
-          <Route path='/cart' element={<Cart setShowLogin={setShowLogin} />} />
-          <Route path='/order' element={<Order />} />
-          <Route path='/my-orders' element={<MyOrders />} />
-          <Route path='/favorites' element={<Favorites />} />
-          {/* Add other routes as needed */}
-        </Routes>
-      </div>
-      <ContactSection />
-      <Footer />
+        <div className='app'>
+          <PromoBar />
+          {!hideNavbar && <Navbar setShowLogin={setShowLogin} />}
+
+          <Routes>
+            <Route path='/'                element={<Home />} />
+            <Route path='/cart'            element={<Cart setShowLogin={setShowLogin} />} />
+            <Route path='/order'           element={<Order />} />
+            <Route path='/order-confirm'   element={<OrderConfirm />} />
+            <Route path='/my-orders'       element={<MyOrders />} />
+            <Route path='/favorites'       element={<Favorites />} />
+            <Route path='/profile'         element={<Profile />} />
+            <Route path='/about'           element={<About />} />
+            <Route path='/contact'         element={<Contact />} />
+            <Route path='/admin/dashboard' element={<AdminDashboard />} />
+            <Route path='*'               element={<NotFound />} />
+          </Routes>
+        </div>
+
+        {location.pathname !== '/contact' && <ContactSection />}
+        <Footer />
+        <ScrollToTop />
+      </ToastProvider>
     </LanguageProvider>
   )
 }

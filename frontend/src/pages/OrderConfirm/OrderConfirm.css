@@ -1,0 +1,102 @@
+.confirm-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  padding: 40px 20px;
+}
+.confirm-card {
+  background: white;
+  border-radius: 24px;
+  padding: 48px 40px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid #efe3cc;
+  box-shadow: 0 8px 40px rgba(59,36,24,0.12);
+  animation: fadeUp 0.4s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.confirm-icon { font-size: 3.5rem; margin-bottom: 16px; }
+.confirm-card h2 { font-size: 26px; font-weight: 800; color: var(--brown); margin-bottom: 8px; }
+.confirm-sub { font-size: 15px; color: #6b4f3a; line-height: 1.6; margin-bottom: 28px; }
+.confirm-details {
+  background: #fdf8f2;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 28px;
+  text-align: left;
+  border: 1px solid #efe3cc;
+}
+.confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 14px;
+  color: #6b4f3a;
+  border-bottom: 1px dashed #f0e4d0;
+}
+.confirm-row:last-child { border-bottom: none; }
+.confirm-row strong { color: var(--brown); font-weight: 700; }
+.confirm-status { background: #fdf3dc; color: #8a5c00; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.confirm-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 24px;
+  position: relative;
+}
+.confirm-steps::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: #efe3cc;
+  z-index: 0;
+}
+.confirm-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+.confirm-step span {
+  font-size: 1.6rem;
+  display: block;
+  background: #fdf8f2;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  text-align: center;
+  border: 2px solid #efe3cc;
+}
+.confirm-step.done span { border-color: var(--gold); background: #fdf3dc; }
+.confirm-step p { font-size: 11px; color: #9a826a; }
+.confirm-note { font-size: 13px; color: #9a826a; line-height: 1.6; margin-bottom: 28px; }
+.confirm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.confirm-btn-primary {
+  padding: 13px 28px; background: var(--brown); color: var(--cream);
+  border: none; border-radius: 50px; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: background 0.2s, transform 0.2s;
+}
+.confirm-btn-primary:hover { background: var(--gold); color: var(--brown); transform: translateY(-1px); }
+.confirm-btn-secondary {
+  padding: 13px 28px; background: transparent; color: var(--brown);
+  border: 2px solid #efe3cc; border-radius: 50px; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.confirm-btn-secondary:hover { border-color: var(--brown); background: #fdf8f2; }
+@media (max-width: 480px) {
+  .confirm-card { padding: 32px 20px; }
+  .confirm-step p { font-size: 10px; }
+}
