@@ -3,3 +3,7 @@ node_modules
 build
 dist
 .vscode
+
+*.bak
+*.bak[0-9]
+patch-*.mjs
