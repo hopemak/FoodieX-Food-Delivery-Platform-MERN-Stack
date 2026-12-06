@@ -7,3 +7,4 @@ dist
 *.bak
 *.bak[0-9]
 patch-*.mjs
+nul
