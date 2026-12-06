@@ -1,0 +1,63 @@
+/* Woliso Lewi Cafe theme: coffee brown & cream. Loaded last, overrides tomato colors. */
+:root {
+  --brown: #3b2418;
+  --brown-light: #6f4a35;
+  --cream: #faf3e6;
+  --gold: #c8964b;
+}
+body { background: var(--cream); color: var(--brown); }
+.navbar { background: var(--cream); box-shadow: 0 2px 10px rgba(59,36,24,0.15); }
+.navbar .logo { width: 70px; }
+.navbar-menu a { color: var(--brown); }
+.navbar-menu a.active, .navbar-menu a:hover { color: var(--gold); border-color: var(--gold); }
+.navbar-search-container { background: #efe3cc; }
+.search-input:focus { border-bottom-color: var(--gold); }
+.dot { background: var(--gold); }
+.my-orders-link { color: var(--brown); }
+.my-orders-link:hover { color: var(--gold); }
+button { background: var(--brown); color: var(--cream); }
+button:hover { background: var(--brown-light); }
+.logout-btn { background: none; border-color: var(--brown); color: var(--brown); }
+.logout-btn:hover { background: var(--brown); color: var(--cream); }
+.footer { background: var(--brown); color: var(--cream); }
+.footer-content-left img { width: 110px; }
+.footer p, .footer li, .footer h2 { color: var(--cream); }
+
+/* Contact section */
+.contact-section { padding: 50px 40px; text-align: center; background: #efe3cc; }
+.contact-section h2 { margin-bottom: 25px; color: var(--brown); }
+.contact-grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+.contact-card { background: var(--cream); border-radius: 12px; padding: 20px 25px; min-width: 240px; flex: 1; max-width: 340px; box-shadow: 0 2px 8px rgba(59,36,24,0.12); text-align: left; }
+.contact-card h3 { margin-bottom: 10px; color: var(--gold); }
+.contact-card p { margin: 6px 0; }
+.contact-card a { color: var(--brown); font-weight: 500; }
+
+/* Category icons */
+.cat-icon { display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; min-width: 80px; border-radius: 50%; background: #efe3cc; font-size: 38px; border: 4px solid transparent; transition: 0.2s; margin: 0 auto; }
+.cat-icon.active { border-color: var(--gold); background: var(--cream); }
+
+/* Footer logo: turn the brown logo cream on the dark footer */
+.footer-content-left img { filter: brightness(0) invert(1); }
+
+/* Language switcher */
+.lang-select { background: #efe3cc; color: var(--brown); border: 1px solid var(--brown); border-radius: 20px; padding: 6px 10px; font-size: 14px; cursor: pointer; }
+
+/* Language switcher */
+.lang-select { background: #efe3cc; color: var(--brown); border: 1px solid var(--brown); border-radius: 20px; padding: 6px 10px; font-size: 14px; cursor: pointer; }
+
+/* Order tracking bar */
+.order-track { display: flex; justify-content: space-between; align-items: flex-start; margin: 14px 0 8px; position: relative; gap: 4px; }
+.order-track::before { content: ""; position: absolute; top: 8px; left: 8%; right: 8%; height: 3px; background: #e3d6bd; z-index: 0; }
+.track-step { flex: 1; text-align: center; position: relative; z-index: 1; }
+.track-step .dot-step { display: block; width: 18px; height: 18px; margin: 0 auto 5px; border-radius: 50%; background: #e3d6bd; border: 3px solid var(--cream); box-sizing: border-box; }
+.track-step small { display: block; font-size: 11px; color: #8a7560; line-height: 1.2; }
+.track-step.done .dot-step { background: var(--gold); }
+.track-step.done small { color: var(--brown); font-weight: 700; }
+
+/* Promo, rewards, points */
+.promo-row { display: flex; gap: 8px; }
+.promo-row input { flex: 1; }
+.promo-msg { font-size: 14px; color: var(--brown-light); margin: 2px 0; }
+.reward-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.reward-row input { width: auto; }
+.points-banner { background: #efe3cc; border-left: 5px solid var(--gold); padding: 10px 14px; border-radius: 10px; margin: 0 0 18px; }

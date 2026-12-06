@@ -1,0 +1,10 @@
+{
+  "name": "woliso-lewi-cafe",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,shop,admin -c blue,green,magenta \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\" \"npm --prefix admin run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

@@ -40,3 +40,118 @@ hr{
     display: flex;
     align-items: start;
 }
+/* ===== Lewi admin theme: coffee brown & cream ===== */
+:root {
+  --brown: #3b2418;
+  --brown-light: #6f4a35;
+  --cream: #faf3e6;
+  --sand: #efe3cc;
+  --gold: #c8964b;
+  --green: #2e7d4f;
+  --red: #b3412f;
+}
+body {
+  background: linear-gradient(180deg, var(--cream) 0%, #f3e8d2 100%) !important;
+  color: var(--brown);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+h2, h3, p.title { color: var(--brown); }
+
+/* top bar */
+.navbar {
+  background: var(--brown) !important;
+  color: var(--cream) !important;
+  box-shadow: 0 4px 14px rgba(59,36,24,0.25);
+  border-bottom: 3px solid var(--gold);
+}
+.navbar .profile { border-radius: 50%; border: 2px solid var(--gold); background: var(--cream); padding: 2px; transition: transform .2s; }
+.navbar .profile:hover { transform: scale(1.08); }
+
+/* sidebar */
+.sidebar { background: var(--sand) !important; border-right: 1px solid rgba(59,36,24,0.2) !important; }
+.sidebar-option { border-radius: 12px !important; border: 1px solid rgba(59,36,24,0.25) !important; color: var(--brown) !important; background: var(--cream) !important; transition: all .2s; font-weight: 600; }
+.sidebar-option:hover { background: #f6e7c8 !important; transform: translateX(3px); }
+.sidebar-option.active { background: var(--brown) !important; color: var(--cream) !important; border-color: var(--gold) !important; }
+
+/* shared form look */
+.add input[type="text"], .add input[type="number"], .add input[type="email"], .add textarea, .add select {
+  background: #fffaf0; border: 1px solid rgba(59,36,24,0.35); border-radius: 10px; padding: 10px 12px; color: var(--brown); outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.add input:focus, .add textarea:focus, .add select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,150,75,0.25); }
+.add-img-upload img { border-radius: 14px; border: 2px dashed var(--gold); padding: 6px; background: #fffaf0; }
+.add-btn, .add button[type="submit"] {
+  background: linear-gradient(135deg, var(--brown), var(--brown-light)) !important; color: var(--cream) !important; border: none !important;
+  border-radius: 12px !important; padding: 12px 28px !important; font-weight: 700; letter-spacing: .5px; cursor: pointer; transition: transform .15s, box-shadow .15s;
+}
+.add-btn:hover, .add button[type="submit"]:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(59,36,24,0.3); }
+
+/* food list table */
+.list { background: #fffaf0; border-radius: 16px; padding: 22px; box-shadow: 0 4px 18px rgba(59,36,24,0.12); }
+.list > p { font-size: 22px; font-weight: 700; margin-bottom: 14px; }
+.list-table-format { border-color: rgba(59,36,24,0.15) !important; align-items: center; transition: background .15s; }
+.list-table-format.title { background: var(--brown) !important; color: var(--cream) !important; border-radius: 10px; border: none !important; }
+.list-table-format:not(.title):hover { background: #f6ecd8; }
+.list-table-format img { border-radius: 10px; object-fit: cover; box-shadow: 0 2px 6px rgba(59,36,24,0.25); }
+.list-table-format .cursor { color: var(--red); font-weight: 800; cursor: pointer; text-align: center; border-radius: 8px; transition: background .15s; }
+.list-table-format .cursor:hover { background: rgba(179,65,47,0.12); }
+
+/* orders: one card per order */
+.order.add { display: block; }
+.order.add > h3 { font-size: 24px; margin-bottom: 16px; }
+.order.add .order-item {
+  display: block !important; background: #fffaf0; border-radius: 16px; border: 1px solid rgba(59,36,24,0.18); border-left: 6px solid var(--gold);
+  padding: 18px 22px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(59,36,24,0.1); max-width: 760px; transition: transform .15s, box-shadow .15s;
+}
+.order.add .order-item:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(59,36,24,0.18); }
+.order.add .order-item p { margin: 4px 0; }
+.order.add .order-item p:first-child { font-weight: 800; font-size: 18px; color: var(--brown); }
+.order.add .order-item ul { margin: 4px 0 8px 22px; padding: 0; }
+.order.add .order-item li { margin: 2px 0; }
+.order.add .order-item select {
+  margin-top: 8px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--brown); background: var(--sand); color: var(--brown); font-weight: 600; cursor: pointer;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-thumb { background: var(--brown-light); border-radius: 10px; }
+::-webkit-scrollbar-track { background: var(--sand); }
+
+/* ===== Lewi admin round 2: brand + dashboard ===== */
+.navbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 4%; }
+.navbar .brand { display: flex; align-items: center; gap: 12px; }
+.navbar .logo { width: 52px !important; height: 52px; object-fit: contain; filter: brightness(0) invert(1); }
+.navbar .brand-name { color: var(--cream); font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+.navbar .brand-name small { display: inline-block; margin-left: 8px; background: var(--gold); color: var(--brown); border-radius: 20px; padding: 2px 10px; font-size: 12px; font-weight: 800; vertical-align: middle; }
+.navbar .profile { width: 42px; height: 42px; object-fit: cover; }
+
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; max-width: 760px; margin-bottom: 22px; }
+.stat-card { background: #fffaf0; border-radius: 14px; padding: 14px 18px; border: 1px solid rgba(59,36,24,0.18); box-shadow: 0 3px 10px rgba(59,36,24,0.1); border-top: 4px solid var(--brown-light); }
+.stat-card span { display: block; font-size: 13px; color: var(--brown-light); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.stat-card b { display: block; font-size: 24px; margin-top: 4px; color: var(--brown); }
+.stat-card.warn { border-top-color: var(--gold); }
+.stat-card.good { border-top-color: var(--green); }
+
+.status-pill { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; text-transform: capitalize; background: var(--sand); color: var(--brown); }
+.sp-pending { background: #fdecc8; color: #8a5a00; }
+.sp-confirmed { background: #d8e8fb; color: #1f4f8f; }
+.sp-preparing { background: #fde0cc; color: #9a4a12; }
+.sp-out-for-delivery { background: #d9f0e0; color: #1f6b3c; }
+.sp-delivered { background: #c8ead4; color: #14532d; }
+.sp-cancelled { background: #f6d4cf; color: #8f2a1c; }
+.order.add .order-item.st-pending { border-left-color: var(--gold); }
+.order.add .order-item.st-confirmed { border-left-color: #3b7ddd; }
+.order.add .order-item.st-preparing { border-left-color: #e07b39; }
+.order.add .order-item.st-out-for-delivery { border-left-color: #3aa76d; }
+.order.add .order-item.st-delivered { border-left-color: var(--green); opacity: .9; }
+.order.add .order-item.st-cancelled { border-left-color: var(--red); opacity: .75; }
+
+/* ===== Order tools: search, filter tabs, print ===== */
+.order-tools { max-width: 760px; margin-bottom: 18px; }
+.order-search { width: 100%; box-sizing: border-box; background: #fffaf0; border: 1px solid rgba(59,36,24,0.35); border-radius: 12px; padding: 11px 14px; color: var(--brown); outline: none; margin-bottom: 10px; }
+.order-search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,150,75,0.25); }
+.filter-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-tabs .tab { background: var(--sand) !important; color: var(--brown) !important; border: 1px solid rgba(59,36,24,0.3) !important; border-radius: 20px !important; padding: 6px 14px !important; font-size: 13px; font-weight: 600; text-transform: capitalize; cursor: pointer; }
+.filter-tabs .tab.active { background: var(--brown) !important; color: var(--cream) !important; border-color: var(--gold) !important; }
+.print-btn { margin-left: 10px; background: var(--gold) !important; color: var(--brown) !important; border: none !important; border-radius: 10px !important; padding: 8px 16px !important; font-weight: 700; cursor: pointer; }
+.print-btn:hover { filter: brightness(1.08); }

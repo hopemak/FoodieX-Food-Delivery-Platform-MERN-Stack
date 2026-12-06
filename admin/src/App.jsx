@@ -1,12 +1,21 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import Navbar from './components/Navbar/Navbar'
 import Sidebar from './components/Sidebar/Sidebar'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Add from './pages/Add/Add'
 import List from './pages/List/List'
 import Order from './pages/Order/Order'
-import Login from './pages/Login/Login'
+import { SITE_URL } from './config'
 import { AuthProvider, useAuth } from './context/AuthContext'
+
+// No login form here: everyone signs in on the customer site, admins are sent back to this panel.
+const GoToSiteLogin = () => {
+  const { token } = useAuth()
+  useEffect(() => {
+    if (!token) window.location.href = `${SITE_URL}/?login=1`
+  }, [token])
+  return token ? <Navigate to="/orders" replace /> : null
+}
 
 const ProtectedRoute = ({ children }) => {
   const { token } = useAuth()
@@ -25,7 +34,7 @@ const AppContent = () => {
       <div className="app-content">
         {token && <Sidebar />}
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<GoToSiteLogin />} />
           <Route path="/add" element={
             <ProtectedRoute>
               <Add />

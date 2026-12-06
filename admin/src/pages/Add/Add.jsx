@@ -2,9 +2,12 @@ import React, { useState } from 'react'
 import './Add.css'
 import { assets } from '../../assets/assets'
 import axios from 'axios'
+import { API_URL } from '../../config'
+import { useAuth } from '../../context/AuthContext'
 
 const Add = () => {
-  const url = "http://localhost:5000"
+  const url = API_URL
+  const { token } = useAuth()
 
   const [image, setImage] = useState(null)
   const [data, setData] = useState({
@@ -37,7 +40,8 @@ const Add = () => {
     try {
       const response = await axios.post(
         `${url}/api/food/add`,
-        formData
+        formData,
+        { headers: { Authorization: `Bearer ${token}` } }
       )
 
       if (response.data.success) {
@@ -131,7 +135,7 @@ const Add = () => {
             <input
               type="number"
               name="price"
-              placeholder="$20"
+              placeholder="Price in Birr, e.g. 120"
               value={data.price}
               onChange={onChangeHandler}
               required

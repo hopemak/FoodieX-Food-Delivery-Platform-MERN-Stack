@@ -39,6 +39,13 @@ const orderSchema = new mongoose.Schema(
       postalCode: String,
       country: String,
     },
+    phone: String,
+    note: String,
+    deliveryZone: String,
+    deliveryFee: Number,
+    promoCode: String,
+    discount: Number,
+    pointsUsed: Number,
   },
   { timestamps: true }
 );

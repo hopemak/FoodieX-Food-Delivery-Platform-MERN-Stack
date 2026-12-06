@@ -1,5 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
+import { API_URL, SITE_URL } from "../config";
+
+// The shared login lives on the customer site. It sends admins here with #token=...
+const handoffToken = new URLSearchParams(window.location.hash.slice(1)).get("token");
+if (handoffToken) {
+  localStorage.setItem("token", handoffToken);
+  window.history.replaceState(null, "", window.location.pathname);
+}
 
 const AuthContext = createContext();
 
@@ -27,12 +35,19 @@ export const AuthProvider = ({ children }) => {
         return;
       }
       try {
-        const response = await axios.get("http://localhost:5000/api/user/profile");
+        const response = await axios.get(`${API_URL}/api/user/profile`);
+        if (!response.data.isAdmin) {
+          localStorage.removeItem("token");
+          setToken(null);
+          window.location.href = `${SITE_URL}/`;
+          return;
+        }
         setUser(response.data);
       } catch (error) {
         console.error("Failed to load user", error);
         localStorage.removeItem("token");
         setToken(null);
+        window.location.href = `${SITE_URL}/?login=1`;
       } finally {
         setLoading(false);
       }
@@ -42,7 +57,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const response = await axios.post("http://localhost:5000/api/user/login", {
+      const response = await axios.post(`${API_URL}/api/user/login`, {
         email,
         password,
       });
@@ -59,7 +74,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (name, email, password) => {
     try {
-      const response = await axios.post("http://localhost:5000/api/user/register", {
+      const response = await axios.post(`${API_URL}/api/user/register`, {
         name,
         email,
         password,
@@ -80,6 +95,7 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setUser(null);
     delete axios.defaults.headers.common["Authorization"];
+    window.location.href = `${SITE_URL}/`;
   };
 
   const value = {

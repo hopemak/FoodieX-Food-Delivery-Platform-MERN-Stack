@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import './List.css'
 import axios from 'axios'
+import { API_URL, formatBirr } from '../../config'
+import { useAuth } from '../../context/AuthContext'
 
 const List = () => {
 
-  const url = "http://localhost:5000" // Ensure this matches your backend port
+  const url = API_URL
+  const { token } = useAuth()
   const [list, setList] = useState([]);
 
   // Function to fetch all food items from the database
@@ -24,7 +27,7 @@ const List = () => {
   // Function to remove a food item
   const removeFood = async (foodId) => {
     try {
-      const response = await axios.post(`${url}/api/food/remove`, { id: foodId });
+      const response = await axios.post(`${url}/api/food/remove`, { id: foodId }, { headers: { Authorization: `Bearer ${token}` } });
       await fetchList(); // Refresh the list after deleting
       if (response.data.success) {
         alert(response.data.message);
@@ -60,7 +63,7 @@ const List = () => {
               <img src={`${url}/images/` + item.image} alt="" />
               <p>{item.name}</p>
               <p>{item.category}</p>
-              <p>${item.price}</p>
+              <p>{formatBirr(item.price)}</p>
               <p onClick={() => removeFood(item._id)} className='cursor'>X</p>
             </div>
           )
