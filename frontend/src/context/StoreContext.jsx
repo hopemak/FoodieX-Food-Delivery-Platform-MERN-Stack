@@ -28,6 +28,40 @@ const StoreContextProvider = (props) => {
     // --- Added Search State Here ---
     const [search, setSearch] = useState(""); 
 
+    // Average star rating per food, from customer reviews
+    const [ratings, setRatings] = useState({});
+    const refreshRatings = () => {
+        axios.get(`${API_URL}/api/reviews/ratings`)
+            .then((res) => setRatings(res.data || {}))
+            .catch(() => {});
+    };
+    useEffect(() => { refreshRatings(); }, []);
+
+    // Favorite foods of the signed-in customer (saved on the server)
+    const [favorites, setFavorites] = useState([]);
+    const authHeader = () => {
+        try {
+            const tk = localStorage.getItem("token");
+            return tk ? { headers: { Authorization: `Bearer ${tk}` } } : null;
+        } catch { return null; }
+    };
+    const refreshFavorites = () => {
+        const h = authHeader();
+        if (!h) { setFavorites([]); return; }
+        axios.get(`${API_URL}/api/favorites`, h)
+            .then((res) => setFavorites(res.data || []))
+            .catch(() => {});
+    };
+    const toggleFavorite = async (foodId) => {
+        const h = authHeader();
+        if (!h) return false;
+        try {
+            const res = await axios.post(`${API_URL}/api/favorites/toggle`, { foodId }, h);
+            setFavorites(res.data.favorites || []);
+            return true;
+        } catch { return false; }
+    };
+
     const clearCart = () => {
         setCartItems({});
     };
@@ -58,6 +92,9 @@ const StoreContextProvider = (props) => {
     };
 
     const contextValue = {
+        favorites,
+        toggleFavorite,
+        refreshFavorites,
         food_list,
         cartItems,
         setCartItems,
@@ -67,7 +104,9 @@ const StoreContextProvider = (props) => {
         // --- Added these to the contextValue so other files can use them ---
         search,
         setSearch,
-        clearCart
+        clearCart,
+        ratings,
+        refreshRatings
     };
 
     return (

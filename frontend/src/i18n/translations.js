@@ -1,6 +1,8 @@
 // Edit any text here. Keys are shared by all three languages.
 export const translations = {
   en: {
+    favorites: "Favorites", noFavorites: "You have no favorite foods yet. Tap the heart on a food to save it.", loginToFavorite: "Please sign in to save favorites.",
+    reviews: "Reviews", noReviews: "No reviews yet", yourRating: "Your rating", yourComment: "Your comment (optional)", submitReview: "Send review", newItem: "New", writeReview: "Write a review",
     promoLabel: "Promo code", apply: "Apply", useReward: "Use 100 points for free delivery", discount: "Discount",
     atCheckout: "Calculated at checkout", itemLimit: "You can order up to 8 items at a time. Please remove some items.",
     rewardPoints: "Reward points", rewardHint: "10 points per delivered order. 100 points = free delivery.",
@@ -30,6 +32,8 @@ export const translations = {
     getInTouch: "GET IN TOUCH", aboutUs: "About us", delivery: "Delivery", privacy: "Privacy policy",
   },
   am: {
+    favorites: "ተወዳጆች", noFavorites: "ገና ተወዳጅ ምግብ የለዎትም። ለማስቀመጥ በምግቡ ላይ ያለውን ልብ ይንኩ።", loginToFavorite: "ተወዳጆችን ለማስቀመጥ እባክዎ ይግቡ።",
+    reviews: "ግምገማዎች", noReviews: "ገና ግምገማ የለም", yourRating: "ደረጃዎ", yourComment: "አስተያየትዎ (አማራጭ)", submitReview: "ግምገማ ላክ", newItem: "አዲስ", writeReview: "ግምገማ ጻፍ",
     promoLabel: "የቅናሽ ኮድ", apply: "ተግብር", useReward: "100 ነጥብ ለነጻ ማድረስ ተጠቀም", discount: "ቅናሽ",
     atCheckout: "በማዘዣ ጊዜ ይሰላል", itemLimit: "በአንድ ጊዜ እስከ 8 እቃዎች ማዘዝ ይችላሉ። እባክዎ የተወሰኑትን ያስወግዱ።",
     rewardPoints: "የሽልማት ነጥቦች", rewardHint: "ለእያንዳንዱ የደረሰ ትዕዛዝ 10 ነጥብ። 100 ነጥብ = ነጻ ማድረስ።",
@@ -59,6 +63,8 @@ export const translations = {
     getInTouch: "ያግኙን", aboutUs: "ስለ እኛ", delivery: "ማድረስ", privacy: "የግላዊነት መመሪያ",
   },
   om: {
+    favorites: "Kanneen jaallataman", noFavorites: "Amma nyaata jaallatame hin qabdu. Qalbii nyaata irra jiru tuqi.", loginToFavorite: "Maaloo kanneen jaallataman olkaa'uuf seeni.",
+    reviews: "Yaada", noReviews: "Amma yaadni hin jiru", yourRating: "Sadarkaa kee", yourComment: "Yaada kee (filannoo)", submitReview: "Yaada ergi", newItem: "Haaraa", writeReview: "Yaada barreessi",
     promoLabel: "Koodii hir'ata", apply: "Hojiirra oolchi", useReward: "Qabxii 100 geessuu bilisaaf fayyadami", discount: "Hir'ata",
     atCheckout: "Yeroo ajajuu herregama", itemLimit: "Yeroo tokkotti meeshaalee 8 hanga ajajuu dandeessu. Maaloo muraasa haqi.",
     rewardPoints: "Qabxii badhaasaa", rewardHint: "Ajaja geesse tokkoof qabxii 10. Qabxii 100 = geessuu bilisaa.",

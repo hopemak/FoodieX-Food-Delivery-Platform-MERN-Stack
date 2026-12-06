@@ -8,6 +8,7 @@ import LoginPopup from './components/LoginPopup/LoginPopup'
 import Footer from './components/Footer/Footer'
 import Order from './pages/order/Order'
 import MyOrders from './pages/MyOrders/MyOrders'
+import Favorites from './pages/favorites/Favorites'
 import { useAuth } from './context/AuthContext'
 import './brand.css'
 import { LanguageProvider, useLang } from './i18n/LanguageContext'
@@ -41,6 +42,7 @@ function App() {
           <Route path='/cart' element={<Cart setShowLogin={setShowLogin} />} />
           <Route path='/order' element={<Order />} />
           <Route path='/my-orders' element={<MyOrders />} />
+          <Route path='/favorites' element={<Favorites />} />
           {/* Add other routes as needed */}
         </Routes>
       </div>

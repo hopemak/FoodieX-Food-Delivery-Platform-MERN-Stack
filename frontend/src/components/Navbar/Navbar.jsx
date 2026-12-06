@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import React, { useState, useContext } from 'react'; 
+import React, { useState, useContext, useEffect } from 'react'; 
 import './Navbar.css';
 import { assets } from '../../assets/assets';
 import { StoreContext } from '../../context/StoreContext';
@@ -11,8 +11,9 @@ const Navbar = ({ setShowLogin }) => {
   const [menu, setMenu] = useState("home");
   const navigate = useNavigate();
   
-  const { getTotalCartAmount, search, setSearch } = useContext(StoreContext);
+    const { getTotalCartAmount, search, setSearch, refreshFavorites } = useContext(StoreContext);
   const { user, token, logout } = useAuth();
+  useEffect(() => { if (refreshFavorites) refreshFavorites(); }, [token]);
   const { t, lang, setLang } = useLang();
 
   const handleLogout = () => {
@@ -55,6 +56,7 @@ const Navbar = ({ setShowLogin }) => {
         {user && (
           <>
             <Link to="/my-orders" className="my-orders-link">{t('myOrders')}</Link>
+            <Link to="/favorites" className="my-orders-link">♥ {t('favorites')}</Link>
             {user.isAdmin && (
               <a href={`${ADMIN_URL}/#token=${token}`} className="my-orders-link">{t('adminPanel')}</a>
             )}

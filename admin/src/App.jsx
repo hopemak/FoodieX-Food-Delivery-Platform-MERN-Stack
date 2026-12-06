@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import Add from './pages/Add/Add'
 import List from './pages/List/List'
 import Order from './pages/Order/Order'
+import Reviews from './pages/Reviews/Reviews'
 import { SITE_URL } from './config'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
@@ -48,6 +49,11 @@ const AppContent = () => {
           <Route path="/orders" element={
             <ProtectedRoute>
               <Order />
+            </ProtectedRoute>
+          } />
+          <Route path="/reviews" element={
+            <ProtectedRoute>
+              <Reviews />
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/login" />} />
