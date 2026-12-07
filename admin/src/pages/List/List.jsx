@@ -4,50 +4,152 @@ import axios from 'axios'
 import { API_URL, formatBirr } from '../../config'
 import { useAuth } from '../../context/AuthContext'
 
-const List = () => {
+const CATEGORIES = ['Salad','Rolls','Deserts','Sandwich','Cake','Pure Veg','Pasta','Noodles']
 
-  const url = API_URL
-  const { token } = useAuth()
-  const [list, setList] = useState([]);
+const EditModal = ({ item, token, onClose, onSaved }) => {
+  const [data, setData] = useState({
+    name: item.name,
+    description: item.description,
+    price: item.price,
+    category: item.category,
+  })
+  const [image, setImage] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
-  // Function to fetch all food items from the database
-  const fetchList = async () => {
+  const handleChange = (e) => setData(prev => ({ ...prev, [e.target.name]: e.target.value }))
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setSaving(true)
+    setError('')
     try {
-      const response = await axios.get(`${url}/api/food/list`);
-      if (response.data.success) {
-        setList(response.data.data);
+      const fd = new FormData()
+      fd.append('id', item._id)
+      fd.append('name', data.name)
+      fd.append('description', data.description)
+      fd.append('price', data.price)
+      fd.append('category', data.category)
+      if (image) fd.append('image', image)
+
+      const res = await axios.post(`${API_URL}/api/food/update`, fd, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      if (res.data.success) {
+        onSaved()
+        onClose()
       } else {
-        alert("Error fetching food list");
+        setError(res.data.message || 'Update failed')
       }
-    } catch (error) {
-      console.log("Error:", error);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Error saving changes')
+    } finally {
+      setSaving(false)
     }
   }
 
-  // Function to remove a food item
-  const removeFood = async (foodId) => {
+  return (
+    <div className="edit-modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="edit-modal">
+        <div className="edit-modal-header">
+          <h3>Edit Food Item</h3>
+          <button className="edit-modal-close" onClick={onClose}>✕</button>
+        </div>
+        <form onSubmit={handleSubmit} className="edit-modal-form">
+          <div className="edit-img-row">
+            <img
+              src={image ? URL.createObjectURL(image) : `${API_URL}/images/${item.image}`}
+              alt={item.name}
+              className="edit-preview-img"
+            />
+            <label className="edit-img-label">
+              Change Image
+              <input type="file" accept="image/*" hidden onChange={(e) => setImage(e.target.files[0])} />
+            </label>
+          </div>
+
+          <label>Name
+            <input name="name" value={data.name} onChange={handleChange} required />
+          </label>
+          <label>Description
+            <textarea name="description" value={data.description} onChange={handleChange} rows={3} required />
+          </label>
+          <div className="edit-row-two">
+            <label>Category
+              <select name="category" value={data.category} onChange={handleChange}>
+                {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+            <label>Price (Birr)
+              <input name="price" type="number" value={data.price} onChange={handleChange} required />
+            </label>
+          </div>
+
+          {error && <p className="edit-error">{error}</p>}
+
+          <div className="edit-modal-actions">
+            <button type="button" className="edit-cancel-btn" onClick={onClose}>Cancel</button>
+            <button type="submit" className="edit-save-btn" disabled={saving}>
+              {saving ? 'Saving…' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+const List = () => {
+  const url = API_URL
+  const { token } = useAuth()
+  const [list, setList] = useState([])
+  const [editItem, setEditItem] = useState(null)
+
+  const fetchList = async () => {
     try {
-      const response = await axios.post(`${url}/api/food/remove`, { id: foodId }, { headers: { Authorization: `Bearer ${token}` } });
-      await fetchList(); // Refresh the list after deleting
-      if (response.data.success) {
-        alert(response.data.message);
-      }
-    } catch {
-          alert("Error removing item");
-        }
+      const response = await axios.get(`${url}/api/food/list?admin=1`)
+      if (response.data.success) setList(response.data.data)
+    } catch (error) {
+      console.log('Error:', error)
+    }
   }
 
-  // Run fetchList when the page loads
-  useEffect(() => {
-    // Avoid calling async function directly in useEffect
-    const fetchData = async () => {
-      await fetchList();
-    };
-    fetchData();
-  }, [])
+  const removeFood = async (foodId) => {
+    if (!window.confirm('Remove this item?')) return
+    try {
+      await axios.post(`${url}/api/food/remove`, { id: foodId }, { headers: { Authorization: `Bearer ${token}` } })
+      await fetchList()
+    } catch {
+      alert('Error removing item')
+    }
+  }
+
+  const toggleAvailability = async (foodId) => {
+    try {
+      await axios.post(`${url}/api/food/toggle-availability`, { id: foodId }, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      await fetchList()
+    } catch {
+      alert('Error toggling availability')
+    }
+  }
+
+  const toggleFeatured = async (foodId) => {
+    try {
+      await axios.post(`${url}/api/food/toggle-featured`, { id: foodId }, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      await fetchList()
+    } catch {
+      alert('Error toggling featured')
+    }
+  }
+
+  useEffect(() => { fetchList() }, [])
 
   return (
-    <div className='list add flex-col'>
+    <div className="list add flex-col">
       <p>All Foods List</p>
       <div className="list-table">
         <div className="list-table-format title">
@@ -55,20 +157,51 @@ const List = () => {
           <b>Name</b>
           <b>Category</b>
           <b>Price</b>
-          <b>Action</b>
+          <b>Status</b>
+          <b>Featured</b>
+          <b>Edit</b>
+          <b>Remove</b>
         </div>
-        {list.map((item, index) => {
-          return (
-            <div key={index} className='list-table-format'>
-              <img src={`${url}/images/` + item.image} alt="" />
-              <p>{item.name}</p>
-              <p>{item.category}</p>
-              <p>{formatBirr(item.price)}</p>
-              <p onClick={() => removeFood(item._id)} className='cursor'>X</p>
-            </div>
-          )
-        })}
+        {list.map((item) => (
+          <div key={item._id} className="list-table-format">
+            <img src={`${url}/images/${item.image}`} alt="" />
+            <p>{item.name}</p>
+            <p>{item.category}</p>
+            <p>{formatBirr(item.price)}</p>
+            <p>
+              <span
+                className={item.available !== false ? 'avail-badge avail-on' : 'avail-badge avail-off'}
+                onClick={() => toggleAvailability(item._id)}
+                title="Click to toggle"
+                style={{ cursor: 'pointer' }}
+              >
+                {item.available !== false ? '✅ In Stock' : '❌ Out of Stock'}
+              </span>
+            </p>
+            <p>
+              <span
+                className={item.featured ? 'avail-badge avail-on' : 'avail-badge avail-off'}
+                onClick={() => toggleFeatured(item._id)}
+                title="Click to toggle featured"
+                style={{ cursor: 'pointer' }}
+              >
+                {item.featured ? '⭐ Featured' : '☆ Normal'}
+              </span>
+            </p>
+            <p className="edit-link" onClick={() => setEditItem(item)}>✏️ Edit</p>
+            <p className="cursor" onClick={() => removeFood(item._id)}>✕</p>
+          </div>
+        ))}
       </div>
+
+      {editItem && (
+        <EditModal
+          item={editItem}
+          token={token}
+          onClose={() => setEditItem(null)}
+          onSaved={fetchList}
+        />
+      )}
     </div>
   )
 }

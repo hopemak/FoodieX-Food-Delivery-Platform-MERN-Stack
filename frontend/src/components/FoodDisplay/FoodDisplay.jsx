@@ -20,6 +20,7 @@ const FoodDisplay = ({ category }) => {
   const { t } = useLang()
 
   const filtered = food_list.filter(item =>
+    item.available !== false &&
     (category === 'All' || category === item.category) &&
     item.name.toLowerCase().includes(search.toLowerCase())
   )

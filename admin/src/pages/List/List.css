@@ -1,6 +1,6 @@
 .list-table-format {
     display: grid;
-    grid-template-columns: 0.5fr 2fr 1fr 1fr 0.5fr;
+    grid-template-columns: 0.5fr 2fr 1fr 1fr 1fr 1fr 0.6fr 0.5fr;
     align-items: center;
     gap: 10px;
     padding: 12px 15px;
@@ -31,3 +31,177 @@
         display: none;
     }
 }
+
+/* grid: add Edit column — now 7 columns with Status */
+
+.edit-link {
+  cursor: pointer;
+  color: #3b7ddd;
+  font-weight: 700;
+  transition: color 0.15s;
+}
+.edit-link:hover { color: #1a5bbf; }
+
+/* Edit modal */
+.edit-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30,15,5,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.edit-modal {
+  background: #fffaf0;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 20px 60px rgba(59,36,24,0.35);
+  overflow: hidden;
+  animation: modalIn 0.22s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.93) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.edit-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  background: var(--brown);
+  color: var(--cream);
+}
+.edit-modal-header h3 { margin: 0; font-size: 18px; }
+.edit-modal-close {
+  background: none;
+  border: none;
+  color: var(--cream);
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.edit-modal-close:hover { background: rgba(255,255,255,0.15); }
+
+.edit-modal-form {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.edit-modal-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.edit-modal-form input,
+.edit-modal-form textarea,
+.edit-modal-form select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(59,36,24,0.3);
+  background: white;
+  color: var(--brown);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.edit-modal-form input:focus,
+.edit-modal-form textarea:focus,
+.edit-modal-form select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,150,75,0.2);
+}
+
+.edit-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.edit-img-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.edit-preview-img {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--gold);
+}
+.edit-img-label {
+  font-size: 13px !important;
+  font-weight: 600;
+  color: var(--brown);
+  background: var(--sand);
+  border: 1px solid rgba(59,36,24,0.3);
+  border-radius: 10px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.edit-img-label:hover { background: #e8d9b8; }
+
+.edit-error {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(179,65,47,0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.edit-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.edit-cancel-btn {
+  background: var(--sand) !important;
+  color: var(--brown) !important;
+  border: 1px solid rgba(59,36,24,0.3) !important;
+  border-radius: 10px !important;
+  padding: 10px 22px !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+.edit-save-btn {
+  background: var(--brown) !important;
+  color: var(--cream) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 24px !important;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.edit-save-btn:hover { transform: translateY(-1px); }
+.edit-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Availability badge */
+.avail-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.15s;
+}
+.avail-badge:hover { transform: scale(1.05); }
+.avail-on  { background: rgba(46,125,79,0.12);  color: #1f6b3c; border: 1px solid rgba(46,125,79,0.3); }
+.avail-off { background: rgba(179,65,47,0.1); color: #8f2a1c; border: 1px solid rgba(179,65,47,0.25); }

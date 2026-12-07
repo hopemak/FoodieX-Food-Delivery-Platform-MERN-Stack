@@ -34,7 +34,9 @@ export const addFood = async (req, res) => {
 // Function to list all food
 export const listFood = async (req, res) => {
     try {
-        const foods = await foodModel.find({});
+        const isAdmin = req.query.admin === '1';
+        const filter = isAdmin ? {} : { available: { $ne: false } };
+        const foods = await foodModel.find(filter);
         res.json({ success: true, data: foods })
     } catch (error) {
         console.log(error);
@@ -62,3 +64,56 @@ export const removeFood = async (req, res) => {
         res.json({ success: false, message: "Error removing food" })
     }
 }
+
+// Update a food item (name, description, price, category, optionally a new image)
+export const updateFood = async (req, res) => {
+  try {
+    const food = await foodModel.findById(req.body.id);
+    if (!food) return res.json({ success: false, message: "Food not found" });
+
+    if (req.body.name)        food.name        = req.body.name;
+    if (req.body.description) food.description = req.body.description;
+    if (req.body.price)       food.price       = Number(req.body.price);
+    if (req.body.category)    food.category    = req.body.category;
+
+    if (req.file) {
+      // delete old image
+      fs.unlink(`uploads/${food.image}`, () => {});
+      food.image = req.file.filename;
+    }
+
+    await food.save();
+    res.json({ success: true, message: "Food Updated" });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: "Error updating food" });
+  }
+};
+
+// Toggle availability (admin only)
+export const toggleAvailability = async (req, res) => {
+    try {
+        const food = await foodModel.findById(req.body.id);
+        if (!food) return res.json({ success: false, message: "Food not found" });
+        food.available = !food.available;
+        await food.save();
+        res.json({ success: true, available: food.available });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Error toggling availability" });
+    }
+};
+
+// Toggle featured (admin only)
+export const toggleFeatured = async (req, res) => {
+  try {
+    const food = await foodModel.findById(req.body.id);
+    if (!food) return res.json({ success: false, message: "Food not found" });
+    food.featured = !food.featured;
+    await food.save();
+    res.json({ success: true, featured: food.featured });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: "Error toggling featured" });
+  }
+};
