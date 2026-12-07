@@ -2,7 +2,7 @@ import React, { useContext, useState, useEffect } from 'react'
 import './order.css'
 import { StoreContext } from '../../context/StoreContext'
 import { useAuth } from '../../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import axios from 'axios'
 import { formatBirr, DELIVERY_ZONES, API_URL, MAX_ITEMS_PER_ORDER } from '../../config'
 import { useLang } from '../../i18n/LanguageContext'
@@ -14,11 +14,12 @@ const Order = () => {
   const { t } = useLang()
   usePageTitle('Checkout')
   const navigate = useNavigate()
+  const { state: navState } = useLocation()
   const [loading, setLoading] = useState(false)
   const [zoneId, setZoneId] = useState(DELIVERY_ZONES[0].id)
   const [phone, setPhone] = useState('')
   const [note, setNote] = useState('')
-  const [promoInput, setPromoInput] = useState('')
+  const [promoInput, setPromoInput] = useState(navState?.promoCode || '')
   const [discount, setDiscount] = useState(0)
   const [promoMsg, setPromoMsg] = useState('')
   const [points, setPoints] = useState(0)

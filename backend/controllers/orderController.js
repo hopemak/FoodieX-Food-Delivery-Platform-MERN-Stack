@@ -1,7 +1,18 @@
 import mongoose from "mongoose";
 import Order from "../models/order.js";
 import Food from "../models/foodModel.js";
-import { PROMOS } from "../config/promos.js";
+import Promo from "../models/promo.js";
+import { sendOrderStatusEmail } from "../services/emailService.js";
+
+// SSE client registry: userId -> Set of response objects
+const sseClients = new Map();
+
+export const notifyUser = (userId, data) => {
+  const clients = sseClients.get(String(userId));
+  if (!clients) return;
+  const payload = `data: ${JSON.stringify(data)}\n\n`;
+  clients.forEach(res => { try { res.write(payload); } catch {} });
+};
 
 // Keep this the same as DELIVERY_FEE in frontend/src/config.js (or set DELIVERY_FEE in backend/.env)
 // Delivery fee by distance (Birr). Keep the same ids and fees as DELIVERY_ZONES in frontend/src/config.js
@@ -62,12 +73,12 @@ export const createOrder = async (req, res) => {
       return res.status(400).json({ message: `You can order up to ${MAX_ITEMS_PER_ORDER} items at a time.` });
     }
 
-    // Promo code
+    // Promo code — validated against DB
     let discount = 0;
     let appliedPromo = "";
     const code = String(promoCode || "").trim().toUpperCase();
     if (code) {
-      const p = PROMOS[code];
+      const p = await Promo.findOne({ code, active: true });
       if (!p || (p.expires && new Date(p.expires + "T23:59:59") < new Date())) {
         return res.status(400).json({ message: "Invalid or expired promo code." });
       }
@@ -75,7 +86,7 @@ export const createOrder = async (req, res) => {
         return res.status(400).json({ message: `This code needs a minimum order of ${p.minOrder} Birr.` });
       }
       const notCancelled = { $ne: "cancelled" };
-      if (p.maxUses && (await Order.countDocuments({ promoCode: code, status: notCancelled })) >= p.maxUses) {
+      if (p.maxUses > 0 && (await Order.countDocuments({ promoCode: code, status: notCancelled })) >= p.maxUses) {
         return res.status(400).json({ message: "This promo code has reached its usage limit." });
       }
       if (p.oncePerUser && (await Order.exists({ user: req.user._id, promoCode: code, status: notCancelled }))) {
@@ -151,6 +162,27 @@ export const updateOrderStatus = async (req, res) => {
 
     order.status = status;
     const updatedOrder = await order.save();
+
+    // Send email notification to customer (non-blocking)
+    try {
+      const populated = await Order.findById(order._id).populate("user", "name email");
+      if (populated?.user?.email) {
+        sendOrderStatusEmail({
+          to: populated.user.email,
+          customerName: populated.user.name,
+          orderId: String(order._id),
+          status,
+          totalAmount: order.totalAmount,
+          items: order.items,
+        });
+      }
+    } catch (emailErr) {
+      console.error("Email notification error:", emailErr.message);
+    }
+
+    // Push real-time update to the customer
+    notifyUser(updatedOrder.user, { orderId: String(updatedOrder._id), status: updatedOrder.status });
+
     res.json(updatedOrder);
   } catch (error) {
     console.error(error);
@@ -195,4 +227,95 @@ export const cancelOrder = async (req, res) => {
     console.error(error);
     res.status(500).json({ message: "Server error" });
   }
+};
+
+export const exportOrdersCSV = async (req, res) => {
+  try {
+    const { from, to, status } = req.query;
+
+    const filter = {};
+    if (status && status !== "all") filter.status = status;
+    if (from || to) {
+      filter.createdAt = {};
+      if (from) filter.createdAt.$gte = new Date(from);
+      if (to) {
+        const toDate = new Date(to);
+        toDate.setHours(23, 59, 59, 999);
+        filter.createdAt.$lte = toDate;
+      }
+    }
+
+    const orders = await Order.find(filter)
+      .populate("user", "name email")
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Build CSV
+    const esc = (v) => {
+      const s = String(v ?? "").replace(/"/g, '""');
+      return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s}"` : s;
+    };
+
+    const headers = [
+      "Order ID", "Date", "Customer Name", "Customer Email",
+      "Items", "Subtotal (Birr)", "Delivery Fee (Birr)", "Discount (Birr)",
+      "Total (Birr)", "Status", "Payment", "Phone", "Address", "Promo Code", "Zone"
+    ];
+
+    const rows = orders.map(o => {
+      const itemsStr = (o.items || []).map(it => `${it.name} x${it.quantity}`).join(" | ");
+      const addr = o.address
+        ? [o.address.street, o.address.city, o.address.postalCode, o.address.country].filter(Boolean).join(", ")
+        : "";
+      const subtotal = o.totalAmount - (o.deliveryFee || 0) + (o.discount || 0);
+      return [
+        o._id.toString().slice(-8).toUpperCase(),
+        new Date(o.createdAt).toISOString().slice(0, 16).replace("T", " "),
+        o.user?.name || "Unknown",
+        o.user?.email || "",
+        itemsStr,
+        subtotal,
+        o.deliveryFee || 0,
+        o.discount || 0,
+        o.totalAmount,
+        o.status,
+        o.paymentId === "cash-on-delivery" ? "Cash on Delivery" : (o.paymentId || ""),
+        o.phone || "",
+        addr,
+        o.promoCode || "",
+        o.deliveryZone || "",
+      ].map(esc).join(",");
+    });
+
+    const csv = [headers.map(esc).join(","), ...rows].join("\r\n");
+    const filename = `orders_${new Date().toISOString().slice(0, 10)}.csv`;
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.send("\uFEFF" + csv); // UTF-8 BOM for Excel compatibility
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Export failed" });
+  }
+};
+
+export const orderStream = (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  const userId = String(req.user._id);
+  if (!sseClients.has(userId)) sseClients.set(userId, new Set());
+  sseClients.get(userId).add(res);
+
+  // Send a heartbeat every 25s to keep the connection alive
+  const hb = setInterval(() => { try { res.write(": heartbeat\n\n"); } catch {} }, 25000);
+
+  req.on("close", () => {
+    clearInterval(hb);
+    const set = sseClients.get(userId);
+    if (set) { set.delete(res); if (set.size === 0) sseClients.delete(userId); }
+  });
 };

@@ -214,3 +214,40 @@
   .order-track { padding: 12px 14px; }
   .track-step small { font-size: 9px; }
 }
+
+/* Re-order button */
+.reorder-btn {
+  padding: 6px 16px;
+  background: var(--gold);
+  color: var(--brown);
+  border: none;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.reorder-btn:hover {
+  background: #b8841f;
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* Receipt download button */
+.receipt-btn {
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--brown);
+  border: 1.5px solid var(--brown);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.receipt-btn:hover {
+  background: var(--brown);
+  color: var(--cream);
+}
