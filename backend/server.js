@@ -10,6 +10,7 @@ import favoriteRouter from "./routes/favoriteRoutes.js";
 import reviewRouter from "./routes/reviewRoutes.js";
 import dashboardRouter from "./routes/dashboardRoutes.js";
 import contactRouter from "./routes/contactRoutes.js";
+import promoRouter from "./routes/promoRoutes.js";
 
 dotenv.config();
 connectDB();
@@ -18,7 +19,14 @@ const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+  origin: [
+    "http://localhost:5173",
+    "http://localhost:5176",
+  ],
+  credentials: true,
+  exposedHeaders: ["Content-Type"],
+}));
 
 app.use("/api/food", foodRouter);
 app.use("/api/user", userRouter);
@@ -28,6 +36,7 @@ app.use("/api/favorites", favoriteRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/contact", contactRouter);
+app.use("/api/promos", promoRouter);
 app.use("/images", express.static("uploads"));
 
 app.get("/", (req, res) => {
