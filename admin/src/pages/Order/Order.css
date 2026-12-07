@@ -45,3 +45,51 @@
   padding: 10px;
   margin: 10px;
 }
+
+/* Export controls */
+.export-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(59,36,24,0.15);
+}
+.export-row label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brown);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.date-input {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(59,36,24,0.3);
+  background: #fffaf0;
+  color: var(--brown);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+.date-input:focus { border-color: var(--gold); }
+.export-btn {
+  background: var(--green) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 18px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.export-btn:hover { opacity: 0.85; }
+.export-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.export-hint {
+  font-size: 12px;
+  color: var(--brown-light);
+  margin-left: auto;
+}

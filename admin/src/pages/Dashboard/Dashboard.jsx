@@ -12,6 +12,7 @@ const Dashboard = () => {
   const { token } = useAuth()
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     if (!token) return
@@ -31,6 +32,33 @@ const Dashboard = () => {
   }, [token])
 
   if (loading) return <div>Loading...</div>
+
+  const handleExport = async (period) => {
+    setExporting(true)
+    try {
+      const params = new URLSearchParams()
+      if (period === 'today') {
+        params.set('from', new Date().toISOString().slice(0, 10))
+        params.set('to', new Date().toISOString().slice(0, 10))
+      } else if (period === 'month') {
+        const now = new Date()
+        params.set('from', `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`)
+        params.set('to', now.toISOString().slice(0, 10))
+      }
+      const res = await fetch(`${API_URL}/api/orders/export/csv?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      const blob = await res.blob()
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(blob)
+      link.download = `orders_${period}_${new Date().toISOString().slice(0, 10)}.csv`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(link.href)
+    } catch { alert('Export failed') }
+    finally { setExporting(false) }
+  }
 
   const counted = orders.filter(o => o.status !== 'cancelled')
   const now = new Date()
@@ -106,6 +134,20 @@ const Dashboard = () => {
           ))}
           <div className="top-row"><span>Promo codes used</span><b>{promoUsed}</b></div>
           <div className="top-row"><span>Reward points redeemed</span><b>{pointsUsed}</b></div>
+        </div>
+      </div>
+      <div className="dash-panel">
+        <h4>Quick Export</h4>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button className="export-btn" onClick={() => handleExport('today')} disabled={exporting}>
+            ⬇️ Today's Orders
+          </button>
+          <button className="export-btn" onClick={() => handleExport('month')} disabled={exporting}>
+            ⬇️ This Month
+          </button>
+          <button className="export-btn" onClick={() => handleExport('all')} disabled={exporting}>
+            ⬇️ All Orders
+          </button>
         </div>
       </div>
     </div>

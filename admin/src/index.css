@@ -178,3 +178,18 @@ h1, h2, h3, h4 { font-family: "Playfair Display", Georgia, serif; }
 .order.add > h3::after { content: ""; display: block; width: 56px; height: 4px; margin-top: 6px; border-radius: 4px; background: var(--gold); }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 ::selection { background: var(--gold); color: var(--brown); }
+
+/* Export buttons in dashboard */
+.export-btn {
+  background: var(--green) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 9px 18px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.export-btn:hover { opacity: 0.85; }
+.export-btn:disabled { opacity: 0.5; cursor: not-allowed; }

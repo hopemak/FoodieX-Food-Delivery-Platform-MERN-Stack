@@ -10,6 +10,9 @@ const Order = ({ url = API_URL }) => {
   const { token } = useAuth()
   const [statusFilter, setStatusFilter] = useState('all')
   const [query, setQuery] = useState('')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
+  const [exporting, setExporting] = useState(false)
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -60,6 +63,33 @@ const Order = ({ url = API_URL }) => {
   })
 
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+
+  const handleExport = async () => {
+    setExporting(true)
+    try {
+      const params = new URLSearchParams()
+      if (statusFilter !== 'all') params.set('status', statusFilter)
+      if (fromDate) params.set('from', fromDate)
+      if (toDate) params.set('to', toDate)
+
+      const res = await fetch(`${url}/api/orders/export/csv?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      if (!res.ok) throw new Error('Export failed')
+      const blob = await res.blob()
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(blob)
+      link.download = `orders_${new Date().toISOString().slice(0, 10)}.csv`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(link.href)
+    } catch (err) {
+      alert('Export failed: ' + err.message)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const printOrder = (order) => {
     const w = window.open('', '_blank', 'width=420,height=640')
@@ -119,6 +149,14 @@ const Order = ({ url = API_URL }) => {
               {s === 'all' ? 'All' : s} ({s === 'all' ? orders.length : orders.filter(o => o.status === s).length})
             </button>
           ))}
+        </div>
+        <div className="export-row">
+          <label>From: <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="date-input" /></label>
+          <label>To: <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="date-input" /></label>
+          <button type="button" className="export-btn" onClick={handleExport} disabled={exporting}>
+            {exporting ? '⏳ Exporting…' : '⬇️ Export CSV'}
+          </button>
+          <small className="export-hint">{visibleOrders.length} orders shown · {orders.length} total</small>
         </div>
       </div>
       {visibleOrders.length === 0 && <p>No orders match.</p>}
