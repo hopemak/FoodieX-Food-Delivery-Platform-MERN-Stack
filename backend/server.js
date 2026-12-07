@@ -11,6 +11,9 @@ import reviewRouter from "./routes/reviewRoutes.js";
 import dashboardRouter from "./routes/dashboardRoutes.js";
 import contactRouter from "./routes/contactRoutes.js";
 import promoRouter from "./routes/promoRoutes.js";
+import settingsRouter from "./routes/settingsRoutes.js";
+import categoryRouter from "./routes/categoryRoutes.js";
+import addressRouter from "./routes/addressRoutes.js";
 
 dotenv.config();
 connectDB();
@@ -37,6 +40,9 @@ app.use("/api/reviews", reviewRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/promos", promoRouter);
+app.use("/api/settings", settingsRouter);
+app.use("/api/categories", categoryRouter);
+app.use("/api/addresses", addressRouter);
 app.use("/images", express.static("uploads"));
 
 app.get("/", (req, res) => {

@@ -10,6 +10,8 @@ import Reviews from './pages/Reviews/Reviews'
 import Messages from './pages/Messages/Messages'
 import Promos from './pages/Promos/Promos'
 import Users from './pages/Users/Users'
+import Settings from './pages/Settings/Settings'
+import Categories from './pages/Categories/Categories'
 import { SITE_URL } from './config'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { NotificationProvider } from './context/NotificationContext'
@@ -74,6 +76,16 @@ const AppContent = () => {
           <Route path="/users" element={
             <ProtectedRoute>
               <Users />
+            </ProtectedRoute>
+          } />
+          <Route path="/settings" element={
+            <ProtectedRoute>
+              <Settings />
+            </ProtectedRoute>
+          } />
+          <Route path="/categories" element={
+            <ProtectedRoute>
+              <Categories />
             </ProtectedRoute>
           } />
           <Route path="/dashboard" element={
