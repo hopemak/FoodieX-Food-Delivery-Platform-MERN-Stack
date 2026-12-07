@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import './Add.css'
 import { assets } from '../../assets/assets'
 import axios from 'axios'
@@ -10,12 +10,28 @@ const Add = () => {
   const { token } = useAuth()
 
   const [image, setImage] = useState(null)
+  const [categories, setCategories] = useState(['Salad'])
   const [data, setData] = useState({
     name: "",
     description: "",
     price: "",
     category: "Salad"
   })
+
+  useEffect(() => {
+    axios.get(`${url}/api/categories`)
+      .then(res => {
+        const items = res.data.data || []
+        if (items.length > 0) setCategories(items.map(c => c.name))
+      })
+      .catch(() => {})
+  }, [url])
+
+  useEffect(() => {
+    if (categories.length > 0 && !categories.includes(data.category)) {
+      setData(prev => ({ ...prev, category: categories[0] }))
+    }
+  }, [categories])
 
   const onChangeHandler = (e) => {
     const { name, value } = e.target
@@ -49,7 +65,7 @@ const Add = () => {
           name: "",
           description: "",
           price: "",
-          category: "Salad"
+          category: categories[0] || "Salad"
         })
         setImage(null)
         alert("Food Added Successfully")
@@ -114,19 +130,8 @@ const Add = () => {
         <div className="add-category-price">
           <div className="add-category flex-col">
             <p>Product category</p>
-            <select
-              name="category"
-              value={data.category}
-              onChange={onChangeHandler}
-            >
-              <option value="Salad">Salad</option>
-              <option value="Rolls">Rolls</option>
-              <option value="Deserts">Deserts</option>
-              <option value="Sandwich">Sandwich</option>
-              <option value="Cake">Cake</option>
-              <option value="Pure Veg">Pure Veg</option>
-              <option value="Pasta">Pasta</option>
-              <option value="Noodles">Noodles</option>
+            <select name="category" value={data.category} onChange={onChangeHandler}>
+              {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
 
