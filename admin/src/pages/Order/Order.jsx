@@ -174,7 +174,15 @@ const Order = ({ url = API_URL }) => {
           <p>Address: {[order.address?.street, order.address?.city, order.address?.postalCode, order.address?.country].filter(Boolean).join(', ')}</p>
           <p>Phone: <b>{order.phone || '-'}</b></p>
           {order.deliveryZone && <p>Delivery area: {order.deliveryZone} ({formatBirr(order.deliveryFee)})</p>}
-          {order.note && <p>Note: <i>{order.note}</i></p>}
+          {order.note && (
+            <div className="order-note-box">
+              <span className="note-icon">📝</span>
+              <div>
+                <b>Customer Note</b>
+                <p>{order.note}</p>
+              </div>
+            </div>
+          )}
           {order.promoCode && <p>Promo: {order.promoCode} (-{formatBirr(order.discount)})</p>}
           {order.pointsUsed > 0 && <p>Reward points used: {order.pointsUsed} (free delivery)</p>}
           <p>Payment: {order.paymentId === 'cash-on-delivery' ? 'Cash on delivery' : order.paymentId} ({order.paymentStatus})</p>

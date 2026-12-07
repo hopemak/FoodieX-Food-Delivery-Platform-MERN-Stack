@@ -93,3 +93,16 @@
   color: var(--brown-light);
   margin-left: auto;
 }
+/* Customer note — prominent display */
+.order-note-box {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: #fff8e6; border: 1.5px dashed var(--gold);
+  border-radius: 12px; padding: 10px 14px; margin: 8px 0;
+  max-width: 640px;
+}
+.order-note-box .note-icon { font-size: 18px; line-height: 1; }
+.order-note-box b {
+  display: block; font-size: 12px; color: #8a5a00;
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px;
+}
+.order-note-box p { margin: 0; color: #4a3728; font-style: italic; font-size: 14px; line-height: 1.5; }
