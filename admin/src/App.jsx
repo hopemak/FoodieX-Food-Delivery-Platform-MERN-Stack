@@ -8,8 +8,11 @@ import Order from './pages/Order/Order'
 import Dashboard from './pages/Dashboard/Dashboard'
 import Reviews from './pages/Reviews/Reviews'
 import Messages from './pages/Messages/Messages'
+import Promos from './pages/Promos/Promos'
+import Users from './pages/Users/Users'
 import { SITE_URL } from './config'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { NotificationProvider } from './context/NotificationContext'
 
 // No login form here: everyone signs in on the customer site, admins are sent back to this panel.
 const GoToSiteLogin = () => {
@@ -63,6 +66,16 @@ const AppContent = () => {
               <Messages />
             </ProtectedRoute>
           } />
+          <Route path="/promos" element={
+            <ProtectedRoute>
+              <Promos />
+            </ProtectedRoute>
+          } />
+          <Route path="/users" element={
+            <ProtectedRoute>
+              <Users />
+            </ProtectedRoute>
+          } />
           <Route path="/dashboard" element={
             <ProtectedRoute>
               <Dashboard />
@@ -78,7 +91,9 @@ const AppContent = () => {
 function App() {
   return (
     <AuthProvider>
-      <AppContent />
+      <NotificationProvider>
+        <AppContent />
+      </NotificationProvider>
     </AuthProvider>
   )
 }

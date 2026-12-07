@@ -2,34 +2,48 @@ import React from 'react'
 import './Sidebar.css'
 import { assets } from '../../assets/assets'
 import { NavLink } from 'react-router-dom'
+import { useNotifications } from '../../context/NotificationContext'
 
 const Sidebar = () => {
+  const { pendingCount } = useNotifications()
+
   return (
     <div className='sidebar'>
       <div className="sidebar-options">
         <NavLink to='/dashboard' className="sidebar-option">
-            <img src={assets.order_icon} alt="" />
-            <p>Dashboard</p>
+          <img src={assets.order_icon} alt="" />
+          <p>Dashboard</p>
         </NavLink>
         <NavLink to='/add' className="sidebar-option">
-            <img src={assets.add_icon} alt="" />
-            <p>Add Items</p>
+          <img src={assets.add_icon} alt="" />
+          <p>Add Items</p>
         </NavLink>
         <NavLink to='/list' className="sidebar-option">
-            <img src={assets.order_icon} alt="" />
-            <p>List Items</p>
+          <img src={assets.order_icon} alt="" />
+          <p>List Items</p>
         </NavLink>
         <NavLink to='/orders' className="sidebar-option">
-            <img src={assets.order_icon} alt="" />
-            <p>Orders</p>
+          <img src={assets.order_icon} alt="" />
+          <p>Orders</p>
+          {pendingCount > 0 && (
+            <span className="pending-badge">{pendingCount}</span>
+          )}
         </NavLink>
         <NavLink to='/reviews' className="sidebar-option">
-            <img src={assets.order_icon} alt="" />
-            <p>Reviews</p>
+          <img src={assets.order_icon} alt="" />
+          <p>Reviews</p>
         </NavLink>
         <NavLink to='/messages' className="sidebar-option">
-            <img src={assets.order_icon} alt="" />
-            <p>Messages</p>
+          <img src={assets.order_icon} alt="" />
+          <p>Messages</p>
+        </NavLink>
+        <NavLink to='/promos' className="sidebar-option">
+          <img src={assets.order_icon} alt="" />
+          <p>Promos</p>
+        </NavLink>
+        <NavLink to='/users' className="sidebar-option">
+          <img src={assets.order_icon} alt="" />
+          <p>Users</p>
         </NavLink>
       </div>
     </div>
