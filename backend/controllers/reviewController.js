@@ -69,3 +69,14 @@ export const deleteReview = async (req, res) => {
     res.json({ success: true });
   } catch (e) { fail(res, e); }
 };
+
+// Public: get the most recent high-quality reviews for the homepage
+export const getRecentReviews = async (req, res) => {
+  try {
+    const reviews = await Review.find({ rating: { $gte: 4 } })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select("userName rating comment foodName createdAt");
+    res.json(reviews);
+  } catch (e) { fail(res, e); }
+};

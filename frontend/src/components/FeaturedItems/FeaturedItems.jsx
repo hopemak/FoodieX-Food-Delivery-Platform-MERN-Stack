@@ -9,16 +9,17 @@ const FeaturedItems = () => {
   const { food_list, addToCart, cartItems, ratings } = useContext(StoreContext)
   const { show } = useToast()
 
-  // Pick top 3 highest rated items, fallback to first 3
-  const featured = food_list.length > 0
-    ? [...food_list]
-        .sort((a, b) => {
-          const ra = ratings?.[a._id]?.avg || 0
-          const rb = ratings?.[b._id]?.avg || 0
-          return rb - ra
-        })
-        .slice(0, 3)
-    : []
+  // Priority: admin-pinned featured items first, then top-rated, then first available
+  const featured = (() => {
+    if (food_list.length === 0) return []
+    const pinned = food_list.filter(f => f.featured && f.available !== false)
+    if (pinned.length >= 3) return pinned.slice(0, 3)
+    // fill remaining with highest-rated
+    const rest = food_list
+      .filter(f => !f.featured && f.available !== false)
+      .sort((a, b) => (ratings?.[b._id]?.avg || 0) - (ratings?.[a._id]?.avg || 0))
+    return [...pinned, ...rest].slice(0, 3)
+  })()
 
   if (featured.length === 0) return null
 
