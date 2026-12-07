@@ -79,3 +79,44 @@
     0% { opacity: 0; }
     100% { opacity: 1; }
 }
+
+/* Disabled add button when cart is full */
+.food-item-img-container .add-disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+  filter: grayscale(0.3);
+}
+
+/* heart button */
+.heart-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(255,255,255,0.85);
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, background 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.heart-btn:hover { transform: scale(1.15); background: white; }
+.heart-btn.on { color: #e53935; }
+
+/* rating button */
+.rating-btn {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  color: #c8964b;
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rating-btn:hover { text-decoration: underline; }

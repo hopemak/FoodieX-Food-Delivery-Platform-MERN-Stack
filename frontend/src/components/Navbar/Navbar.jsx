@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import React, { useState, useContext, useEffect } from 'react';
 import './Navbar.css';
 import { assets } from '../../assets/assets';
@@ -12,14 +12,35 @@ const Navbar = ({ setShowLogin }) => {
   const [menu, setMenu] = useState("home");
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const { getTotalCartAmount, search, setSearch, refreshFavorites } = useContext(StoreContext);
+  const { getTotalCartAmount, search, setSearch, refreshFavorites, cartItems } = useContext(StoreContext);
   const { user, token, logout } = useAuth();
   useEffect(() => { if (refreshFavorites) refreshFavorites(); }, [token]);
   const { t, lang, setLang } = useLang();
 
   const handleLogout = () => { logout(); navigate('/'); };
   const cartCount = getTotalCartAmount();
+
+  // When typing in search, navigate to home and scroll to food section
+  const handleSearchChange = (e) => {
+    setSearch(e.target.value);
+    if (location.pathname !== '/') {
+      navigate('/');
+    }
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (location.pathname !== '/') {
+      navigate('/');
+    }
+    // scroll to food display after a tick so the page renders first
+    setTimeout(() => {
+      const el = document.getElementById('food-display');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
 
   return (
     <>
@@ -40,20 +61,34 @@ const Navbar = ({ setShowLogin }) => {
             <option value="om">Afaan Oromoo</option>
           </select>
 
-          <div className="navbar-search-container">
+          <form className="navbar-search-container" onSubmit={handleSearchSubmit}>
             <input
               type="text"
               placeholder={t('search')}
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={handleSearchChange}
               className="search-input"
             />
-            <img src={assets.search_icon} alt="Search" className="search-icon" />
-          </div>
+            {search && (
+              <button
+                type="button"
+                className="search-clear-btn"
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+              >✕</button>
+            )}
+            <button type="submit" className="search-submit-btn" aria-label="Search">
+              <img src={assets.search_icon} alt="Search" className="search-icon" />
+            </button>
+          </form>
 
           <div className="navbar-search-icon">
             <Link to='/cart'><img src={assets.basket_icon} alt="Cart" /></Link>
-            <div className={cartCount === 0 ? "" : "dot"}></div>
+            {cartCount > 0 && (
+              <div className="dot cart-count">
+                {Object.values(cartItems).reduce((n, q) => n + (q > 0 ? q : 0), 0)}
+              </div>
+            )}
           </div>
 
           {user && (

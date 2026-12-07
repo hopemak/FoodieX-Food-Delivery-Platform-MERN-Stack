@@ -1,11 +1,13 @@
 import React, { useContext, useState } from 'react'
 import './FoodItem.css'
 import { assets } from '../../assets/assets'
-import { formatBirr } from '../../config'
+import { formatBirr, MAX_ITEMS_PER_ORDER } from '../../config'
 import ReviewsModal from '../Reviews/ReviewsModal'
 import { useLang } from '../../i18n/LanguageContext'
 import { StoreContext } from '../../context/StoreContext'
 import { useToast } from '../Toast/Toast'
+
+const MAX_PER_ITEM = MAX_ITEMS_PER_ORDER  // max of same item in one order
 
 const FoodItem = ({ id, name, price, description, image }) => {
   const { cartItems, addToCart, removeFromCart, ratings, favorites, toggleFavorite } = useContext(StoreContext)
@@ -15,8 +17,22 @@ const FoodItem = ({ id, name, price, description, image }) => {
 
   const isFav = favorites.includes(String(id))
   const r = ratings?.[id]
+  const qty = cartItems[id] || 0
+
+  // Total items currently in cart
+  const totalInCart = Object.values(cartItems).reduce((n, q) => n + (q > 0 ? q : 0), 0)
+  const atTotalLimit = totalInCart >= MAX_ITEMS_PER_ORDER
+  const atItemLimit  = qty >= MAX_PER_ITEM
 
   const handleAddToCart = () => {
+    if (atTotalLimit) {
+      show(`Cart is full — max ${MAX_ITEMS_PER_ORDER} items per order`, 'error', 3000)
+      return
+    }
+    if (atItemLimit) {
+      show(`Max ${MAX_PER_ITEM} of the same item`, 'error', 3000)
+      return
+    }
     addToCart(id)
     show(`${name} added to cart`, 'success', 2000)
   }
@@ -38,13 +54,29 @@ const FoodItem = ({ id, name, price, description, image }) => {
           {isFav ? '♥' : '♡'}
         </button>
 
-        {!cartItems[id]
-          ? <img className='add' onClick={handleAddToCart} src={assets.add_icon_white} alt="Add" />
-          : <div className='food-item-counter'>
+        {qty === 0
+          ? (
+            <img
+              className={`add${atTotalLimit ? ' add-disabled' : ''}`}
+              onClick={handleAddToCart}
+              src={assets.add_icon_white}
+              alt="Add"
+              title={atTotalLimit ? `Max ${MAX_ITEMS_PER_ORDER} items per order` : 'Add to cart'}
+            />
+          )
+          : (
+            <div className='food-item-counter'>
               <img onClick={() => removeFromCart(id)} src={assets.remove_icon_red} alt="Remove" />
-              <p>{cartItems[id]}</p>
-              <img onClick={handleAddToCart} src={assets.add_icon_green} alt="Add more" />
+              <p>{qty}</p>
+              <img
+                onClick={handleAddToCart}
+                src={assets.add_icon_green}
+                alt="Add more"
+                style={{ opacity: atTotalLimit || atItemLimit ? 0.4 : 1, cursor: atTotalLimit || atItemLimit ? 'not-allowed' : 'pointer' }}
+                title={atTotalLimit ? `Max ${MAX_ITEMS_PER_ORDER} items total` : atItemLimit ? `Max ${MAX_PER_ITEM} of same item` : ''}
+              />
             </div>
+          )
         }
       </div>
 

@@ -280,3 +280,22 @@
   .cart { margin-top: 32px; }
   .cart-total, .cart-promocode { padding: 20px; }
 }
+
+/* Promo feedback message */
+.promo-feedback {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+.promo-feedback.success {
+  background: rgba(46,125,79,0.1);
+  color: #2e7d4f;
+  border: 1px solid rgba(46,125,79,0.25);
+}
+.promo-feedback.error {
+  background: rgba(179,65,47,0.08);
+  color: #b3412f;
+  border: 1px solid rgba(179,65,47,0.2);
+}

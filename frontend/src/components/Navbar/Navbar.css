@@ -81,6 +81,32 @@
   flex-shrink: 0;
 }
 
+/* Clear and submit buttons inside the search form */
+.search-clear-btn {
+  background: none !important;
+  border: none !important;
+  color: #999;
+  font-size: 13px;
+  padding: 0 4px !important;
+  cursor: pointer;
+  line-height: 1;
+  border-radius: 50% !important;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+.search-clear-btn:hover { color: #333 !important; background: none !important; }
+
+.search-submit-btn {
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
 .navbar-search-icon {
   position: relative;
 }
@@ -213,3 +239,24 @@ button:hover {
     display: none; /* hide on very small screens */
   }
 }
+
+/* Cart count badge */
+.cart-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--accent, #c8964b);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.navbar-search-icon { position: relative; }
