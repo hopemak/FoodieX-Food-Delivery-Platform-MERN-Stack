@@ -1,5 +1,7 @@
 import User from "../models/user.js";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+import { sendPasswordResetEmail } from "../services/emailService.js";
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -97,6 +99,89 @@ export const updateUserProfile = async (req, res) => {
 
     await user.save();
     res.json({ _id: user._id, name: user.name, email: user.email, isAdmin: user.isAdmin });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Admin: list all users
+export const getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find({}).select('-password').sort({ createdAt: -1 });
+    res.json(users);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// Admin: toggle isAdmin for a user
+export const toggleAdmin = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    // prevent removing your own admin
+    if (String(user._id) === String(req.user._id)) {
+      return res.status(400).json({ message: 'You cannot change your own admin status.' });
+    }
+    user.isAdmin = !user.isAdmin;
+    await user.save();
+    res.json({ isAdmin: user.isAdmin });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = await User.findOne({ email: String(email || "").toLowerCase().trim() });
+
+    // Always return success — never reveal whether email exists
+    if (!user) {
+      return res.json({ success: true, message: "If that email is registered, a reset link has been sent." });
+    }
+
+    // Generate a secure 32-byte token, valid for 1 hour
+    const token = crypto.randomBytes(32).toString("hex");
+    user.resetToken = token;
+    user.resetTokenExpiry = new Date(Date.now() + 60 * 60 * 1000);
+    await user.save();
+
+    const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:5173"}/reset-password?token=${token}`;
+    await sendPasswordResetEmail({ to: email, name: user.name, resetUrl });
+
+    res.json({ success: true, message: "If that email is registered, a reset link has been sent." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body;
+    if (!token || !password || password.length < 6) {
+      return res.status(400).json({ message: "Invalid request." });
+    }
+
+    const user = await User.findOne({
+      resetToken: token,
+      resetTokenExpiry: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "This reset link is invalid or has expired." });
+    }
+
+    user.password = password;
+    user.resetToken = null;
+    user.resetTokenExpiry = null;
+    await user.save();
+
+    res.json({ success: true, message: "Password updated successfully. You can now log in." });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

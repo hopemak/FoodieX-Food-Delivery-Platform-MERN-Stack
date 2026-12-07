@@ -1,0 +1,71 @@
+.users-page { max-width: 960px; }
+.users-page h3 { font-size: 24px; margin-bottom: 20px; }
+
+.users-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  max-width: 500px;
+  margin-bottom: 22px;
+}
+
+.users-table {
+  background: #fffaf0;
+  border-radius: 16px;
+  border: 1px solid rgba(59,36,24,0.15);
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(59,36,24,0.08);
+}
+
+.users-row {
+  display: grid;
+  grid-template-columns: 1.5fr 2fr 1fr 1fr 1.2fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(59,36,24,0.08);
+  font-size: 14px;
+  transition: background 0.15s;
+}
+.users-row:last-child { border-bottom: none; }
+.users-row:not(.users-header):hover { background: #fdf3e8; }
+
+.users-header {
+  background: var(--brown);
+  color: var(--cream);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: none !important;
+}
+
+.users-row.is-admin { border-left: 4px solid var(--gold); }
+
+.u-name  { font-weight: 600; color: var(--brown); }
+.u-email { color: #6b4f3a; font-size: 13px; word-break: break-all; }
+.u-date  { color: #9a826a; font-size: 12px; }
+
+.role-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+}
+.role-badge.admin    { background: rgba(200,150,75,0.15); color: #7a5a10; }
+.role-badge.customer { background: rgba(59,36,24,0.08);   color: var(--brown-light); }
+
+.role-toggle-btn {
+  font-size: 12px !important; font-weight: 700; border-radius: 8px !important; padding: 6px 12px !important;
+  cursor: pointer; border: 1px solid !important; transition: opacity .15s;
+}
+.role-toggle-btn.promote {
+  background: rgba(46,125,79,0.1) !important; color: #1f6b3c !important; border-color: rgba(46,125,79,0.3) !important;
+}
+.role-toggle-btn.demote {
+  background: rgba(179,65,47,0.08) !important; color: var(--red) !important; border-color: rgba(179,65,47,0.25) !important;
+}
+.role-toggle-btn:hover { opacity: .75; }
+
+@media (max-width: 700px) {
+  .users-row { grid-template-columns: 1fr 1fr; }
+  .users-row .u-date, .users-header span:nth-child(4) { display: none; }
+}
