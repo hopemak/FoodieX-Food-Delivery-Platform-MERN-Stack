@@ -24,3 +24,154 @@ a {
 html {
   scroll-behavior: smooth;
 }
+
+/* ── Dark mode ────────────────────────────────────────── */
+html[data-theme="dark"] {
+  --brown: #e8d5c0;
+  --brown-light: #c9a882;
+  --cream: #1c1612;
+  --sand: #2a221c;
+  --gold: #d4a353;
+  --accent: #d4a353;
+  --green: #4caf7d;
+  --red: #d46a5a;
+  --cream-dark: #2a221c;
+}
+
+html[data-theme="dark"] body {
+  background: #1c1612 !important;
+  color: #e8d5c0;
+}
+
+/* Cards and surfaces flip to dark */
+html[data-theme="dark"] .cart-total,
+html[data-theme="dark"] .cart-promocode,
+html[data-theme="dark"] .cart-login-card,
+html[data-theme="dark"] .t-card,
+html[data-theme="dark"] .order-card,
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .profile-form,
+html[data-theme="dark"] .profile-addresses,
+html[data-theme="dark"] .saved-card,
+html[data-theme="dark"] .rate-box,
+html[data-theme="dark"] .food-item,
+html[data-theme="dark"] .info-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .contact-card {
+  background: #26201a !important;
+  border-color: #3a3028 !important;
+  color: #e8d5c0 !important;
+}
+
+html[data-theme="dark"] .navbar {
+  background: #1c1612 !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+html[data-theme="dark"] .navbar-menu a,
+html[data-theme="dark"] .my-orders-link {
+  color: #e8d5c0;
+}
+
+html[data-theme="dark"] .navbar-search-container {
+  background: #2a221c !important;
+}
+
+html[data-theme="dark"] .search-input,
+html[data-theme="dark"] .lang-select {
+  color: #e8d5c0;
+  background: transparent;
+}
+
+html[data-theme="dark"] .food-item-name-rating p,
+html[data-theme="dark"] .food-item-price {
+  color: #e8d5c0;
+}
+
+html[data-theme="dark"] .food-item-desc {
+  color: #a08a72;
+}
+
+html[data-theme="dark"] .footer {
+  background: #14100c !important;
+  color: #c9a882;
+}
+
+html[data-theme="dark"] .footer p,
+html[data-theme="dark"] .footer li,
+html[data-theme="dark"] .footer h2 {
+  color: #c9a882;
+}
+
+html[data-theme="dark"] .footer-copyright {
+  color: rgba(201,168,130,0.5) !important;
+}
+
+html[data-theme="dark"] .login-popup-container {
+  background: #26201a !important;
+  color: #e8d5c0;
+}
+
+html[data-theme="dark"] .login-popup-inputs input {
+  background: #1c1612;
+  color: #e8d5c0;
+  border-color: #3a3028;
+}
+
+html[data-theme="dark"] .explore-menu-list-item p {
+  color: #c9a882;
+}
+
+html[data-theme="dark"] .points-banner {
+  background: #2a221c;
+  color: #e8d5c0;
+  border-left-color: var(--gold);
+}
+
+html[data-theme="dark"] .header-stat-label {
+  color: #c9a882;
+}
+
+/* Skeleton shimmer dark */
+html[data-theme="dark"] .skeleton-line,
+html[data-theme="dark"] .food-skeleton-line {
+  background: linear-gradient(90deg, #2a221c 25%, #3a3028 50%, #2a221c 75%);
+  background-size: 200% 100%;
+}
+
+/* Mobile drawer dark */
+html[data-theme="dark"] .mobile-drawer {
+  background: #1c1612 !important;
+  box-shadow: -8px 0 40px rgba(0,0,0,0.6);
+}
+
+html[data-theme="dark"] .mobile-drawer-header {
+  background: #26201a;
+}
+
+html[data-theme="dark"] .mobile-user-info,
+html[data-theme="dark"] .mobile-nav-item:hover {
+  background: #2a221c !important;
+  border-bottom-color: #3a3028;
+}
+
+html[data-theme="dark"] .mobile-nav-item,
+html[data-theme="dark"] .mobile-drawer-title,
+html[data-theme="dark"] .mobile-lang label {
+  color: #e8d5c0;
+}
+
+html[data-theme="dark"] .mobile-user-name,
+html[data-theme="dark"] .mobile-user-email {
+  color: #c9a882;
+}
+
+html[data-theme="dark"] .mobile-lang select {
+  background: #1c1612;
+  color: #e8d5c0;
+  border-color: #3a3028;
+}
+
+html[data-theme="dark"] .mobile-nav-divider {
+  background: #3a3028;
+}
