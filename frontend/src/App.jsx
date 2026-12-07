@@ -21,6 +21,7 @@ import { ToastProvider } from './components/Toast/Toast'
 import ScrollToTop from './components/ScrollToTop/ScrollToTop'
 import PromoBar from './components/PromoBar/PromoBar'
 import Contact from './pages/contact/Contact'
+import ResetPassword from './pages/ResetPassword/ResetPassword'
 
 function App() {
   const [showLogin, setShowLogin] = useState(false)
@@ -55,6 +56,7 @@ function App() {
             <Route path='/profile'         element={<Profile />} />
             <Route path='/about'           element={<About />} />
             <Route path='/contact'         element={<Contact />} />
+            <Route path='/reset-password'  element={<ResetPassword />} />
             <Route path='/admin/dashboard' element={<AdminDashboard />} />
             <Route path='*'               element={<NotFound />} />
           </Routes>
