@@ -196,3 +196,31 @@
   .order-layout .order-summary { position: static; width: 100%; }
   .checkout-form { padding: 20px; }
 }
+
+/* Saved addresses */
+.saved-addresses { margin-bottom: 14px; }
+.saved-title { font-size: 14px; font-weight: 600; color: var(--brown); margin-bottom: 8px; }
+.saved-list { display: flex; gap: 10px; flex-wrap: wrap; }
+.saved-card {
+  background: white; border: 2px solid #efe3cc; border-radius: 12px;
+  padding: 10px 14px; cursor: pointer; min-width: 160px;
+  display: flex; flex-direction: column; gap: 3px; transition: border-color .2s, background .2s;
+}
+.saved-card:hover { border-color: var(--gold); }
+.saved-card.selected { border-color: var(--gold); background: #fdf8f2; }
+.saved-card b { color: var(--brown); font-size: 14px; }
+.saved-card small { color: #6b4f3a; font-size: 12px; }
+.default-star { color: var(--gold); margin-left: 4px; }
+
+.save-address-box { margin-top: 12px; }
+.save-addr-check {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--brown); cursor: pointer; user-select: none;
+}
+.save-addr-check input { accent-color: var(--gold); width: 16px; height: 16px; }
+.save-addr-fields { margin-top: 8px; }
+.save-addr-fields input {
+  width: 100%; max-width: 280px; padding: 10px 12px; border-radius: 9px;
+  border: 1.5px solid #ddd0be; outline: none; font-size: 14px;
+}
+.save-addr-fields input:focus { border-color: var(--gold); }

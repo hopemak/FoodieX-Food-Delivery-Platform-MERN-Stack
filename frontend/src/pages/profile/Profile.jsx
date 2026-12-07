@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import './Profile.css'
 import { useAuth } from '../../context/AuthContext'
 import { useNavigate } from 'react-router-dom'
@@ -15,6 +15,32 @@ const Profile = () => {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [msg, setMsg] = useState({ text: '', type: '' })
   const [loading, setLoading] = useState(false)
+  const [addresses, setAddresses] = useState([])
+
+  useEffect(() => {
+    if (token) {
+      axios.get(`${API_URL}/api/addresses`, { headers: { Authorization: `Bearer ${token}` } })
+        .then(res => setAddresses(res.data || []))
+        .catch(() => {})
+    }
+  }, [token])
+
+  const removeAddress = async (id) => {
+    if (!window.confirm('Delete this saved address?')) return
+    try {
+      await axios.delete(`${API_URL}/api/addresses/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+      setAddresses(prev => prev.filter(a => a._id !== id))
+    } catch { alert('Could not delete address') }
+  }
+
+  const makeDefault = async (id) => {
+    try {
+      await axios.put(`${API_URL}/api/addresses/${id}`, { isDefault: true }, { headers: { Authorization: `Bearer ${token}` } })
+      const res = await axios.get(`${API_URL}/api/addresses`, { headers: { Authorization: `Bearer ${token}` } })
+      setAddresses(res.data || [])
+    } catch { alert('Could not update') }
+  }
+
 
   if (!user) {
     navigate('/')
@@ -129,6 +155,27 @@ const Profile = () => {
           {loading ? 'Saving…' : 'Save Changes'}
         </button>
       </form>
+      <div className="profile-addresses">
+        <h3>📍 Saved Delivery Addresses</h3>
+        {addresses.length === 0 && (
+          <p className="addr-empty">No saved addresses yet. Save one at checkout.</p>
+        )}
+        {addresses.map(a => (
+          <div key={a._id} className={`addr-card ${a.isDefault ? 'default' : ''}`}>
+            <div className="addr-info">
+              <b>{a.label}</b> {a.isDefault && <span className="default-badge">Default</span>}
+              <small>{a.street}, {a.city} {a.postalCode && `· ${a.postalCode}`}</small>
+              {a.phone && <small>📞 {a.phone}</small>}
+            </div>
+            <div className="addr-actions">
+              {!a.isDefault && (
+                <button onClick={() => makeDefault(a._id)} className="addr-btn">★ Make Default</button>
+              )}
+              <button onClick={() => removeAddress(a._id)} className="addr-btn danger">🗑 Delete</button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

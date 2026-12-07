@@ -24,6 +24,33 @@ const Order = () => {
   const [promoMsg, setPromoMsg] = useState('')
   const [points, setPoints] = useState(0)
   const [rewardOn, setRewardOn] = useState(false)
+  const [savedAddresses, setSavedAddresses] = useState([])
+  const [selectedAddressId, setSelectedAddressId] = useState(null)
+  const [showSaveAddress, setShowSaveAddress] = useState(false)
+  const [addressLabel, setAddressLabel] = useState('Home')
+  const [saveMsg, setSaveMsg] = useState('')
+
+  useEffect(() => {
+    if (!user) return
+    axios.get(`${API_URL}/api/addresses`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    })
+      .then(res => {
+        const list = res.data || []
+        setSavedAddresses(list)
+        const def = list.find(a => a.isDefault) || list[0]
+        if (def) {
+          setSelectedAddressId(def._id)
+          setAddress({
+            street: def.street, city: def.city,
+            postalCode: def.postalCode || '', country: def.country || 'Ethiopia'
+          })
+          if (def.phone) setPhone(def.phone)
+        }
+      })
+      .catch(() => {})
+  }, [user])
+
 
   useEffect(() => {
     if (!user) return
@@ -84,6 +111,16 @@ const Order = () => {
       })
 
       clearCart()
+      if (showSaveAddress) {
+        try {
+          await axios.post(`${API_URL}/api/addresses`, {
+            label: addressLabel || 'Home',
+            street: address.street, city: address.city,
+            postalCode: address.postalCode, country: address.country,
+            phone, isDefault: savedAddresses.length === 0,
+          }, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+        } catch { /* non-fatal */ }
+      }
       navigate('/order-confirm', { state: { order: response.data } })
     } catch (err) {
       console.error('Order error:', err)
@@ -122,6 +159,27 @@ const Order = () => {
       <div className="order-layout">
       <form onSubmit={handlePlaceOrder} className="checkout-form">
         <h3>{t('deliveryAddress')}</h3>
+        {savedAddresses.length > 0 && (
+          <div className="saved-addresses">
+            <p className="saved-title">📍 Your saved addresses:</p>
+            <div className="saved-list">
+              {savedAddresses.map(a => (
+                <div
+                  key={a._id}
+                  className={`saved-card ${selectedAddressId === a._id ? 'selected' : ''}`}
+                  onClick={() => {
+                    setSelectedAddressId(a._id)
+                    setAddress({ street: a.street, city: a.city, postalCode: a.postalCode || '', country: a.country || 'Ethiopia' })
+                    if (a.phone) setPhone(a.phone)
+                  }}
+                >
+                  <b>{a.label}</b> {a.isDefault && <span className="default-star">★</span>}
+                  <small>{a.street}, {a.city}</small>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <input type="text" placeholder={t('street')} value={address.street} onChange={(e) => setAddress({ ...address, street: e.target.value })} required />
         <input type="text" placeholder={t('city')} value={address.city} onChange={(e) => setAddress({ ...address, city: e.target.value })} required />
         <input type="text" placeholder={t('postal')} value={address.postalCode} onChange={(e) => setAddress({ ...address, postalCode: e.target.value })} required />
@@ -145,6 +203,27 @@ const Order = () => {
           </label>
         )}
         {overLimit && <p className="promo-msg">{t('itemLimit')}</p>}
+        <div className="save-address-box">
+          <label className="save-addr-check">
+            <input
+              type="checkbox"
+              checked={showSaveAddress}
+              onChange={e => setShowSaveAddress(e.target.checked)}
+            />
+            Save this address for next time
+          </label>
+          {showSaveAddress && (
+            <div className="save-addr-fields">
+              <input
+                type="text"
+                placeholder="Label (Home, Work…)"
+                value={addressLabel}
+                onChange={e => setAddressLabel(e.target.value)}
+                maxLength={30}
+              />
+            </div>
+          )}
+        </div>
         <button type="submit" disabled={loading || overLimit}>
           {loading ? t('placing') : `${t('placeOrder')} (${formatBirr(total)})`}
         </button>

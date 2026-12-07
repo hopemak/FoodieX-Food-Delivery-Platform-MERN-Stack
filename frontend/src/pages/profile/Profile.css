@@ -155,3 +155,34 @@
 }
 .profile-save-btn:hover { background: var(--gold); color: var(--brown); transform: translateY(-1px); }
 .profile-save-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* Saved addresses */
+.profile-addresses {
+  background: white; border-radius: 18px; padding: 28px;
+  border: 1px solid #efe3cc; box-shadow: 0 4px 20px rgba(59,36,24,0.08);
+  margin-top: 24px; max-width: 640px;
+}
+.profile-addresses h3 { color: var(--brown); margin-bottom: 16px; }
+.addr-empty { color: #9a826a; font-size: 14px; }
+.addr-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+  padding: 14px 16px; border: 1.5px solid #efe3cc; border-radius: 12px; margin-bottom: 10px;
+  flex-wrap: wrap; transition: border-color .2s;
+}
+.addr-card.default { border-color: var(--gold); background: #fdf8f2; }
+.addr-info { display: flex; flex-direction: column; gap: 3px; }
+.addr-info b { color: var(--brown); }
+.addr-info small { color: #6b4f3a; font-size: 12px; }
+.default-badge {
+  background: var(--gold); color: var(--brown); font-size: 10px; font-weight: 800;
+  padding: 2px 8px; border-radius: 20px; margin-left: 6px; vertical-align: middle;
+}
+.addr-actions { display: flex; gap: 8px; }
+.addr-btn {
+  background: transparent; border: 1.5px solid var(--brown); color: var(--brown);
+  border-radius: 20px; padding: 5px 13px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all .2s; font-family: 'Outfit', sans-serif;
+}
+.addr-btn:hover { background: var(--brown); color: var(--cream); }
+.addr-btn.danger { border-color: #991b1b; color: #991b1b; }
+.addr-btn.danger:hover { background: #991b1b; color: white; }
