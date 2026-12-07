@@ -1,0 +1,29 @@
+.sr-page { max-width: 720px; }
+.sr-page h3 { font-size: 24px; margin-bottom: 20px; }
+
+.stat-cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.stat-card {
+  background: #fffaf0; border: 1px solid rgba(59,36,24,0.18); border-radius: 12px;
+  padding: 12px 18px; min-width: 130px; display: flex; flex-direction: column; gap: 2px;
+  border-left: 4px solid var(--gold);
+}
+.stat-card span { font-size: 12px; color: var(--brown-light); font-weight: 600; }
+.stat-card b { font-size: 20px; color: var(--brown); }
+.stat-card small { font-size: 11px; color: var(--brown-light); }
+
+.sr-card {
+  background: #fffaf0; border: 1px solid rgba(59,36,24,0.18); border-radius: 14px;
+  padding: 14px 18px; margin-bottom: 12px; border-left: 5px solid var(--gold);
+  box-shadow: 0 2px 8px rgba(59,36,24,0.06);
+}
+.sr-head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.sr-head b { color: var(--brown); }
+.sr-head small { color: var(--brown-light); font-size: 12px; }
+.sr-scores { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; margin-bottom: 6px; }
+.sr-scores span { color: var(--gold); font-weight: 700; }
+.sr-comment { font-style: italic; color: #4a3728; font-size: 14px; margin: 4px 0 8px; }
+.sr-delete {
+  background: rgba(179,65,47,0.08) !important; color: var(--red) !important;
+  border: 1px solid rgba(179,65,47,0.25) !important; border-radius: 8px !important;
+  padding: 5px 14px !important; font-size: 12px !important; font-weight: 700 !important; cursor: pointer;
+}

@@ -14,6 +14,7 @@ import promoRouter from "./routes/promoRoutes.js";
 import settingsRouter from "./routes/settingsRoutes.js";
 import categoryRouter from "./routes/categoryRoutes.js";
 import addressRouter from "./routes/addressRoutes.js";
+import serviceRatingRouter from "./routes/serviceRatingRoutes.js";
 
 dotenv.config();
 connectDB();
@@ -43,6 +44,7 @@ app.use("/api/promos", promoRouter);
 app.use("/api/settings", settingsRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/addresses", addressRouter);
+app.use("/api/service-ratings", serviceRatingRouter);
 app.use("/images", express.static("uploads"));
 
 app.get("/", (req, res) => {

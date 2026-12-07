@@ -33,6 +33,10 @@ const Sidebar = () => {
           <img src={assets.order_icon} alt="" />
           <p>Reviews</p>
         </NavLink>
+        <NavLink to='/service-ratings' className="sidebar-option">
+          <img src={assets.order_icon} alt="" />
+          <p>Service Ratings</p>
+        </NavLink>
         <NavLink to='/messages' className="sidebar-option">
           <img src={assets.order_icon} alt="" />
           <p>Messages</p>

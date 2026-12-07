@@ -22,6 +22,11 @@ const MyOrders = () => {
   const [loading, setLoading] = useState(true);
   const [points, setPoints] = useState(null);
   const [cancelling, setCancelling] = useState(null);
+  const [ratingOrder, setRatingOrder] = useState(null);   // order being rated
+  const [rateForm, setRateForm] = useState({ deliverySpeed: 5, packaging: 5, overall: 5, comment: '' });
+  const [rateMsg, setRateMsg] = useState('');
+  const [rateLoading, setRateLoading] = useState(false);
+  const [ratedOrders, setRatedOrders] = useState([]);     // orderIds already rated
   const { token } = useAuth();
   const { t } = useLang();
   const { food_list, setCartItems } = useContext(StoreContext);
@@ -182,6 +187,41 @@ const MyOrders = () => {
     setTimeout(() => w.print(), 400)
   };
 
+  useEffect(() => {
+    if (!token || orders.length === 0) return
+    const delivered = orders.filter(o => o.status === 'delivered')
+    if (delivered.length === 0) return
+    Promise.all(
+      delivered.map(o =>
+        axios.get(`${API_URL}/api/service-ratings/can/${o._id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }).then(res => ({ id: o._id, canRate: res.data.canRate, alreadyRated: res.data.alreadyRated }))
+          .catch(() => ({ id: o._id, canRate: false, alreadyRated: true }))
+      )
+    ).then(results => {
+      setRatedOrders(results.filter(r => r.alreadyRated).map(r => r.id))
+    })
+  }, [token, orders])
+
+  const submitRating = async (e) => {
+    e.preventDefault()
+    setRateLoading(true)
+    setRateMsg('')
+    try {
+      await axios.post(`${API_URL}/api/service-ratings`, {
+        orderId: ratingOrder._id,
+        ...rateForm,
+      }, { headers: { Authorization: `Bearer ${token}` } })
+      setRatedOrders(prev => [...prev, ratingOrder._id])
+      setRatingOrder(null)
+      setRateForm({ deliverySpeed: 5, packaging: 5, overall: 5, comment: '' })
+    } catch (err) {
+      setRateMsg(err.response?.data?.message || 'Failed to submit rating')
+    } finally {
+      setRateLoading(false)
+    }
+  }
+
   const getStatusBadge = (status) => {
     const map = {
       pending: '🟡', confirmed: '🔵', preparing: '🟠',
@@ -264,6 +304,11 @@ const MyOrders = () => {
                       🔁 Order Again
                     </button>
                   )}
+                  {order.status === 'delivered' && !ratedOrders.includes(order._id) && (
+                    <button className="rate-btn" onClick={() => { setRatingOrder(order); setRateMsg('') }}>
+                      ⭐ Rate Delivery
+                    </button>
+                  )}
                   {(order.status === 'delivered' || order.status === 'cancelled') && (
                     <button className="receipt-btn" onClick={() => downloadReceipt(order)}>
                       🧾 Receipt
@@ -282,6 +327,51 @@ const MyOrders = () => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {ratingOrder && (
+        <div className="rate-overlay" onClick={(e) => e.target === e.currentTarget && setRatingOrder(null)}>
+          <div className="rate-box">
+            <div className="rate-head">
+              <h3>Rate your delivery</h3>
+              <button className="rate-close" onClick={() => setRatingOrder(null)}>✕</button>
+            </div>
+            <p className="rate-sub">Order #{ratingOrder._id.slice(-6).toUpperCase()}</p>
+            <form onSubmit={submitRating} className="rate-form">
+              {[
+                { key: 'deliverySpeed', label: '🛵 Delivery speed' },
+                { key: 'packaging', label: '📦 Packaging' },
+                { key: 'overall', label: '⭐ Overall experience' },
+              ].map(({ key, label }) => (
+                <div key={key} className="rate-row">
+                  <span>{label}</span>
+                  <div className="star-picker">
+                    {[1, 2, 3, 4, 5].map(n => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={rateForm[key] >= n ? 'star on' : 'star'}
+                        onClick={() => setRateForm(prev => ({ ...prev, [key]: n }))}
+                        aria-label={`${n} stars`}
+                      >★</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <textarea
+                rows="3"
+                maxLength="500"
+                placeholder="Anything to add? (optional)"
+                value={rateForm.comment}
+                onChange={(e) => setRateForm(prev => ({ ...prev, comment: e.target.value }))}
+              />
+              {rateMsg && <p className="rate-err">{rateMsg}</p>}
+              <button type="submit" disabled={rateLoading} className="rate-submit">
+                {rateLoading ? 'Submitting…' : 'Submit Rating'}
+              </button>
+            </form>
+          </div>
         </div>
       )}
     </div>

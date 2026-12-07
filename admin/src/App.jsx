@@ -7,6 +7,7 @@ import List from './pages/List/List'
 import Order from './pages/Order/Order'
 import Dashboard from './pages/Dashboard/Dashboard'
 import Reviews from './pages/Reviews/Reviews'
+import ServiceRatings from './pages/ServiceRatings/ServiceRatings'
 import Messages from './pages/Messages/Messages'
 import Promos from './pages/Promos/Promos'
 import Users from './pages/Users/Users'
@@ -61,6 +62,11 @@ const AppContent = () => {
           <Route path="/reviews" element={
             <ProtectedRoute>
               <Reviews />
+            </ProtectedRoute>
+          } />
+          <Route path="/service-ratings" element={
+            <ProtectedRoute>
+              <ServiceRatings />
             </ProtectedRoute>
           } />
           <Route path="/messages" element={
