@@ -2,3 +2,10 @@ node_modules
 .env
 build
 dist
+
+# Uploaded food images (user-generated, excluded from git)
+uploads/*.jpg
+uploads/*.jpeg
+uploads/*.png
+uploads/*.gif
+uploads/*.webp
