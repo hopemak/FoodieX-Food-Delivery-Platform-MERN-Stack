@@ -28,6 +28,7 @@ const Order = () => {
   const [promoMsg, setPromoMsg] = useState('')
   const [points, setPoints] = useState(0)
   const [rewardOn, setRewardOn] = useState(false)
+  const [tier, setTier] = useState(null)
   const [savedAddresses, setSavedAddresses] = useState([])
   const [selectedAddressId, setSelectedAddressId] = useState(null)
   const [showSaveAddress, setShowSaveAddress] = useState(false)
@@ -66,7 +67,10 @@ const Order = () => {
   useEffect(() => {
     if (!user) return
     axios.post(`${API_URL}/api/orders`, { preview: true })
-      .then(res => setPoints(res.data.points || 0))
+      .then(res => {
+        setPoints(res.data.points || 0)
+        if (res.data.tier) setTier(res.data.tier)
+      })
       .catch(() => {})
   }, [user])
   const [address, setAddress] = useState({
@@ -259,6 +263,12 @@ const Order = () => {
         </div>
         {discount > 0 && (
           <div className="order-total"><span>{t('discount')}</span> <span>-{formatBirr(discount)}</span></div>
+        )}
+        {tier && tier.discountPercent > 0 && (
+          <div className="order-total" style={{ color: '#2e7d4f' }}>
+            <span>{tier.name} member ({tier.discountPercent}% off)</span>
+            <span>-{formatBirr(tier.discount || 0)}</span>
+          </div>
         )}
         <div className="order-total final">
           <span>{t('total')}</span> <span>{formatBirr(total)}</span>
