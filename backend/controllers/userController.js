@@ -1,4 +1,5 @@
 import User from "../models/user.js";
+import Promo from "../models/promo.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { sendPasswordResetEmail } from "../services/emailService.js";
@@ -25,11 +26,37 @@ export const registerUser = async (req, res) => {
     });
 
     if (user) {
+      // Handle referral: if a valid referral code was provided, reward both sides
+      let referrer = null;
+      if (req.body.referralCode) {
+        const code = String(req.body.referralCode).trim().toUpperCase();
+        referrer = await User.findOne({ referralCode: code });
+        if (referrer && String(referrer._id) !== String(user._id)) {
+          user.referredBy = code;
+          referrer.referralCount += 1;
+
+          const mkPromo = (suffix) => `${code.slice(5)}-${suffix}`;
+          const newCode = mkPromo("NEW");
+          const refCode = mkPromo("REF");
+          // Promo for the new user
+          if (!(await Promo.findOne({ code: newCode }))) {
+            await Promo.create({ code: newCode, fixed: 25, minOrder: 150, maxUses: 1, oncePerUser: true, active: true });
+          }
+          // Promo for the referrer
+          if (!(await Promo.findOne({ code: refCode }))) {
+            await Promo.create({ code: refCode, fixed: 25, minOrder: 150, maxUses: 1, oncePerUser: true, active: true });
+          }
+          await user.save();
+          await referrer.save();
+        }
+      }
+
       res.status(201).json({
         _id: user._id,
         name: user.name,
         email: user.email,
         isAdmin: user.isAdmin,
+        referralCode: user.referralCode,
         token: generateToken(user._id),
       });
     } else {
@@ -53,6 +80,7 @@ export const loginUser = async (req, res) => {
         name: user.name,
         email: user.email,
         isAdmin: user.isAdmin,
+        referralCode: user.referralCode,
         token: generateToken(user._id),
       });
     } else {
@@ -182,6 +210,22 @@ export const resetPassword = async (req, res) => {
     await user.save();
 
     res.json({ success: true, message: "Password updated successfully. You can now log in." });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Logged in: my referral code + how many people I referred
+export const getMyReferral = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select("referralCode referralCount referredBy");
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json({
+      code: user.referralCode,
+      count: user.referralCount || 0,
+      referredBy: user.referredBy || null,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

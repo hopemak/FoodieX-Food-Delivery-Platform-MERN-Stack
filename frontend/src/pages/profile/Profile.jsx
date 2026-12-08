@@ -16,11 +16,19 @@ const Profile = () => {
   const [msg, setMsg] = useState({ text: '', type: '' })
   const [loading, setLoading] = useState(false)
   const [addresses, setAddresses] = useState([])
+  const [referral, setReferral] = useState(null)
+  const [stats, setStats] = useState(null)
 
   useEffect(() => {
     if (token) {
       axios.get(`${API_URL}/api/addresses`, { headers: { Authorization: `Bearer ${token}` } })
         .then(res => setAddresses(res.data || []))
+        .catch(() => {})
+      axios.get(`${API_URL}/api/user/referral`, { headers: { Authorization: `Bearer ${token}` } })
+        .then(res => setReferral(res.data))
+        .catch(() => {})
+      axios.get(`${API_URL}/api/orders/my-stats`, { headers: { Authorization: `Bearer ${token}` } })
+        .then(res => setStats(res.data))
         .catch(() => {})
     }
   }, [token])
@@ -176,6 +184,76 @@ const Profile = () => {
           </div>
         ))}
       </div>
+
+      {/* Order Analytics */}
+      {stats && (
+        <div className="profile-section analytics-section">
+          <h3>📊 Your Order History</h3>
+          <div className="analytics-grid">
+            <div className="analytics-card">
+              <span className="analytics-value">{stats.totalOrders}</span>
+              <span className="analytics-label">Total Orders</span>
+            </div>
+            <div className="analytics-card">
+              <span className="analytics-value">{stats.totalSpent?.toLocaleString()} Birr</span>
+              <span className="analytics-label">Total Spent</span>
+            </div>
+            <div className="analytics-card">
+              <span className="analytics-value">{stats.avgOrderValue?.toLocaleString()} Birr</span>
+              <span className="analytics-label">Avg Order</span>
+            </div>
+            {stats.favouriteDish && (
+              <div className="analytics-card highlight">
+                <span className="analytics-value">🍽 {stats.favouriteDish}</span>
+                <span className="analytics-label">Favourite Dish ({stats.favouriteDishCount}×)</span>
+              </div>
+            )}
+            {stats.topCategory && (
+              <div className="analytics-card">
+                <span className="analytics-value">{stats.topCategory}</span>
+                <span className="analytics-label">Top Category</span>
+              </div>
+            )}
+            {stats.memberSince && (
+              <div className="analytics-card">
+                <span className="analytics-value">{new Date(stats.memberSince).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+                <span className="analytics-label">Member Since</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Referral Program */}
+      {referral && (
+        <div className="profile-section referral-section">
+          <h3>🎁 Refer a Friend</h3>
+          <p className="referral-desc">
+            Share your code — your friend gets <strong>25 Birr off</strong> their first order,
+            and you get <strong>25 Birr off</strong> your next one too.
+          </p>
+          <div className="referral-code-box">
+            <span className="referral-code">{referral.code}</span>
+            <button
+              className="referral-copy-btn"
+              onClick={() => {
+                navigator.clipboard.writeText(referral.code)
+                  .then(() => alert('Code copied to clipboard!'))
+              }}
+            >
+              Copy
+            </button>
+          </div>
+          {referral.count > 0 && (
+            <p className="referral-count">
+              🎉 You've referred <strong>{referral.count}</strong> friend{referral.count > 1 ? 's' : ''}!
+            </p>
+          )}
+          {referral.referredBy && (
+            <p className="referral-used">✅ You joined via a referral code.</p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

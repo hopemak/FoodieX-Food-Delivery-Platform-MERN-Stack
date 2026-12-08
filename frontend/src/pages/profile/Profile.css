@@ -186,3 +186,79 @@
 .addr-btn:hover { background: var(--brown); color: var(--cream); }
 .addr-btn.danger { border-color: #991b1b; color: #991b1b; }
 .addr-btn.danger:hover { background: #991b1b; color: white; }
+
+/* Shared section wrapper */
+.profile-section {
+  background: white;
+  border-radius: 18px;
+  padding: 28px;
+  border: 1px solid #efe3cc;
+  box-shadow: 0 4px 20px rgba(59,36,24,0.08);
+}
+.profile-section h3 { color: var(--brown); margin-bottom: 16px; font-size: 18px; }
+
+/* Analytics */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.analytics-card {
+  background: #fdf8f2;
+  border: 1px solid #efe3cc;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.analytics-card:hover { transform: translateY(-2px); }
+.analytics-card.highlight { border-color: var(--gold); background: #fffbea; }
+.analytics-value {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--brown);
+}
+.analytics-label {
+  font-size: 11px;
+  color: #9a826a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* Referral */
+.referral-desc { font-size: 14px; color: #6b4f3a; margin-bottom: 16px; line-height: 1.6; }
+.referral-code-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fdf8f2;
+  border: 2px dashed var(--gold);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+}
+.referral-code {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--brown);
+  letter-spacing: 2px;
+  flex: 1;
+}
+.referral-copy-btn {
+  background: var(--brown);
+  color: var(--cream);
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+.referral-copy-btn:hover { background: var(--gold); color: var(--brown); }
+.referral-count { font-size: 14px; color: #2e7d4f; font-weight: 600; }
+.referral-used   { font-size: 13px; color: #9a826a; margin-top: 6px; }
