@@ -16,6 +16,15 @@ export const notifyUser = (userId, data) => {
   clients.forEach(res => { try { res.write(payload); } catch {} });
 };
 
+// Kitchen display clients — broadcast to all connected kitchen screens
+const kitchenClients = new Set();
+
+export const notifyKitchen = (data) => {
+  if (kitchenClients.size === 0) return;
+  const payload = `data: ${JSON.stringify(data)}\n\n`;
+  kitchenClients.forEach(res => { try { res.write(payload); } catch {} });
+};
+
 // Fallback if no Settings document exists yet
 const FALLBACK_ZONES = { z1: 50, z2: 80, z3: 120 };
 
@@ -72,8 +81,16 @@ export const createOrder = async (req, res) => {
       return res.status(400).json({ message: "No order items" });
     }
 
+    const orderType = ["delivery", "takeaway", "dine-in"].includes(req.body.orderType)
+      ? req.body.orderType
+      : "delivery";
+    const tableNumber = orderType === "dine-in"
+      ? String(req.body.tableNumber || "").slice(0, 10) || null
+      : null;
+
     const cleanPhone = String(phone || "").replace(/[^0-9+]/g, "").slice(0, 15);
-    if (!preview && cleanPhone.length < 9) {
+    // Phone required for delivery and takeaway, optional for dine-in
+    if (!preview && orderType !== "dine-in" && cleanPhone.length < 9) {
       return res.status(400).json({ message: "Please enter a valid phone number." });
     }
     const DELIVERY_ZONES = await getDeliveryZones();
@@ -161,6 +178,8 @@ export const createOrder = async (req, res) => {
       note: String(note || "").slice(0, 300),
       deliveryZone: zoneId,
       deliveryFee: finalFee,
+      orderType,
+      tableNumber,
       promoCode: appliedPromo,
       discount,
       pointsUsed,
@@ -169,6 +188,20 @@ export const createOrder = async (req, res) => {
       address,
       paymentStatus: "pending",
       status: "pending",
+    });
+
+    // Push new order to kitchen display
+    notifyKitchen({
+      type: "new",
+      order: {
+        _id: String(order._id),
+        status: order.status,
+        orderType: order.orderType || "delivery",
+        tableNumber: order.tableNumber || null,
+        items: order.items,
+        createdAt: order.createdAt,
+        note: order.note || "",
+      },
     });
 
     res.status(201).json(order);
@@ -234,6 +267,20 @@ export const updateOrderStatus = async (req, res) => {
       eta: updatedOrder.etaSetAt
         ? { minutes: updatedOrder.etaMinutes, setAt: updatedOrder.etaSetAt }
         : null,
+    });
+
+    // Also push to kitchen display
+    notifyKitchen({
+      type: "update",
+      order: {
+        _id: String(updatedOrder._id),
+        status: updatedOrder.status,
+        orderType: updatedOrder.orderType || "delivery",
+        tableNumber: updatedOrder.tableNumber || null,
+        items: updatedOrder.items,
+        createdAt: updatedOrder.createdAt,
+        note: updatedOrder.note || "",
+      },
     });
 
     res.json(updatedOrder);
@@ -464,4 +511,41 @@ export const setOrderETA = async (req, res) => {
     console.error(error);
     res.status(500).json({ message: "Server error" });
   }
+};
+
+export const kitchenStream = (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  kitchenClients.add(res);
+
+  // Send current active orders immediately on connect
+  Order.find({
+    status: { $in: ["pending", "confirmed", "preparing"] }
+  })
+    .sort({ createdAt: 1 })
+    .lean()
+    .then(orders => {
+      const payload = orders.map(o => ({
+        _id: o._id,
+        status: o.status,
+        orderType: o.orderType || "delivery",
+        tableNumber: o.tableNumber || null,
+        items: o.items,
+        createdAt: o.createdAt,
+        note: o.note || "",
+      }));
+      res.write(`data: ${JSON.stringify({ type: "init", orders: payload })}\n\n`);
+    })
+    .catch(() => {});
+
+  const hb = setInterval(() => { try { res.write(": heartbeat\n\n"); } catch {} }, 25000);
+
+  req.on("close", () => {
+    clearInterval(hb);
+    kitchenClients.delete(res);
+  });
 };

@@ -125,6 +125,7 @@ const Order = ({ url = API_URL }) => {
       <p>Customer: ${esc(order.user?.name || 'Unknown')} ${esc(order.user?.email || '')}</p>
       <p>Address: ${esc(addr)}</p>
       <p>Phone: ${esc(order.phone || '-')}</p>
+      <p>Type: ${order.orderType === 'dine-in' ? 'Dine In' + (order.tableNumber ? ' — Table ' + esc(order.tableNumber) : '') : order.orderType === 'takeaway' ? 'Takeaway' : 'Delivery'}</p>
       ${order.note ? '<p>Note: ' + esc(order.note) + '</p>' : ''}
       <table>${rows}</table>
       <p class="t">Total: ${formatBirr(order.totalAmount)}</p>
@@ -190,6 +191,15 @@ const Order = ({ url = API_URL }) => {
               <li key={i}>{it.name} x{it.quantity} - {formatBirr(it.price * it.quantity)}</li>
             ))}
           </ul>
+          <p>
+            <b>
+              {order.orderType === 'dine-in'
+                ? `🍽 Dine In${order.tableNumber ? ` — Table ${order.tableNumber}` : ''}`
+                : order.orderType === 'takeaway'
+                ? '🥡 Takeaway'
+                : '🛵 Delivery'}
+            </b>
+          </p>
           <p>Address: {[order.address?.street, order.address?.city, order.address?.postalCode, order.address?.country].filter(Boolean).join(', ')}</p>
           <p>Phone: <b>{order.phone || '-'}</b></p>
           {order.deliveryZone && <p>Delivery area: {order.deliveryZone} ({formatBirr(order.deliveryFee)})</p>}

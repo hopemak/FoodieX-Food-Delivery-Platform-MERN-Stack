@@ -50,6 +50,8 @@ const orderSchema = new mongoose.Schema(
     tierDiscount: Number,
     etaMinutes: { type: Number, default: null },   // estimated delivery time set by admin
     etaSetAt: { type: Date, default: null },       // when the ETA was set (countdown anchor)
+    orderType: { type: String, enum: ["delivery", "takeaway", "dine-in"], default: "delivery" },
+    tableNumber: { type: String, default: null },
   },
   { timestamps: true }
 );

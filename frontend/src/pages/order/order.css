@@ -224,3 +224,49 @@
   border: 1.5px solid #ddd0be; outline: none; font-size: 14px;
 }
 .save-addr-fields input:focus { border-color: var(--gold); }
+
+/* Order type selector */
+.order-type-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.order-type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border: 2px solid #efe3cc;
+  border-radius: 14px;
+  cursor: pointer;
+  background: white;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  text-align: center;
+}
+.order-type-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.order-type-card.selected {
+  border-color: var(--brown);
+  background: #fdf8f2;
+  box-shadow: 0 4px 14px rgba(59,36,24,0.12);
+}
+.ot-icon  { font-size: 26px; }
+.ot-label { font-size: 14px; font-weight: 700; color: var(--brown); }
+.ot-desc  { font-size: 11px; color: #9a826a; }
+
+/* Table number field */
+.table-number-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.table-number-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brown);
+}
+
+@media (max-width: 480px) {
+  .order-type-selector { grid-template-columns: 1fr; }
+}
