@@ -1,5 +1,5 @@
 import express from "express";
-import { registerUser, loginUser, getUserProfile, updateUserProfile, getAllUsers, toggleAdmin, forgotPassword, resetPassword, getMyReferral } from "../controllers/userController.js";
+import { registerUser, loginUser, getUserProfile, updateUserProfile, getAllUsers, toggleAdmin, forgotPassword, resetPassword, getMyReferral, toggleWaiter } from "../controllers/userController.js";
 import { protect, admin } from "../middleware/authMiddleware.js";
 const router = express.Router();
 router.post("/register", registerUser);
@@ -9,6 +9,7 @@ router.put("/profile", protect, updateUserProfile);
 router.get("/referral", protect, getMyReferral);
 router.get("/admin/all", protect, admin, getAllUsers);
 router.patch("/:id/toggle-admin", protect, admin, toggleAdmin);
+router.patch("/:id/toggle-waiter", protect, admin, toggleWaiter);
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password",  resetPassword);
 export default router;

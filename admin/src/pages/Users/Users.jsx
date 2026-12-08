@@ -34,6 +34,16 @@ const Users = () => {
     }
   }
 
+  const toggleWaiter = async (id) => {
+    if (!window.confirm('Change this user\'s waiter status?')) return
+    try {
+      await axios.patch(`${API_URL}/api/user/${id}/toggle-waiter`, {}, auth)
+      load()
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed')
+    }
+  }
+
   const filtered = list.filter(u => {
     if (!query) return true
     const q = query.toLowerCase()
@@ -47,7 +57,8 @@ const Users = () => {
       <div className="users-stats">
         <div className="stat-card"><span>Total Users</span><b>{list.length}</b></div>
         <div className="stat-card warn"><span>Admins</span><b>{list.filter(u => u.isAdmin).length}</b></div>
-        <div className="stat-card good"><span>Customers</span><b>{list.filter(u => !u.isAdmin).length}</b></div>
+        <div className="stat-card"><span>Waiters</span><b>{list.filter(u => u.isWaiter).length}</b></div>
+        <div className="stat-card good"><span>Customers</span><b>{list.filter(u => !u.isAdmin && !u.isWaiter).length}</b></div>
       </div>
 
       <input
@@ -75,18 +86,26 @@ const Users = () => {
             <span className="u-name">{u.name}</span>
             <span className="u-email">{u.email}</span>
             <span>
-              <span className={`role-badge ${u.isAdmin ? 'admin' : 'customer'}`}>
-                {u.isAdmin ? '🛡 Admin' : '👤 Customer'}
+              <span className={`role-badge ${u.isAdmin ? 'admin' : u.isWaiter ? 'waiter' : 'customer'}`}>
+                {u.isAdmin ? '🛡 Admin' : u.isWaiter ? '🍽 Waiter' : '👤 Customer'}
               </span>
             </span>
             <span className="u-date">{new Date(u.createdAt).toLocaleDateString()}</span>
-            <span>
+            <span style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
               {String(u._id) !== String(me?._id) && (
                 <button
                   className={`role-toggle-btn ${u.isAdmin ? 'demote' : 'promote'}`}
                   onClick={() => toggleAdmin(u._id)}
                 >
                   {u.isAdmin ? 'Remove Admin' : 'Make Admin'}
+                </button>
+              )}
+              {String(u._id) !== String(me?._id) && !u.isAdmin && (
+                <button
+                  className={`role-toggle-btn ${u.isWaiter ? 'demote' : 'promote'}`}
+                  onClick={() => toggleWaiter(u._id)}
+                >
+                  {u.isWaiter ? 'Remove Waiter' : 'Make Waiter'}
                 </button>
               )}
             </span>

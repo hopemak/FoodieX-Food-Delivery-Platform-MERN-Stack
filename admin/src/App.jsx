@@ -14,6 +14,7 @@ import Users from './pages/Users/Users'
 import Settings from './pages/Settings/Settings'
 import Categories from './pages/Categories/Categories'
 import Tables from './pages/Tables/Tables'
+import TableManagement from './pages/TableManagement/TableManagement'
 import Kitchen from './pages/Kitchen/Kitchen'
 import { SITE_URL } from './config'
 import { AuthProvider, useAuth } from './context/AuthContext'
@@ -104,6 +105,11 @@ const AppContent = () => {
           <Route path="/tables" element={
             <ProtectedRoute>
               <Tables />
+            </ProtectedRoute>
+          } />
+          <Route path="/table-management" element={
+            <ProtectedRoute>
+              <TableManagement />
             </ProtectedRoute>
           } />
           <Route path="/kitchen" element={<Kitchen />} />

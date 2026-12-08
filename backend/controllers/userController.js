@@ -249,3 +249,16 @@ export const getMyReferral = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+// Admin: toggle isWaiter for a user
+export const toggleWaiter = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    user.isWaiter = !user.isWaiter;
+    await user.save();
+    res.json({ isWaiter: user.isWaiter });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};

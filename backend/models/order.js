@@ -52,6 +52,7 @@ const orderSchema = new mongoose.Schema(
     etaSetAt: { type: Date, default: null },       // when the ETA was set (countdown anchor)
     orderType: { type: String, enum: ["delivery", "takeaway", "dine-in"], default: "delivery" },
     tableNumber: { type: String, default: null },
+    billRequested: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
