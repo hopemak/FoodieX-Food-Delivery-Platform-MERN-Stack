@@ -106,3 +106,24 @@
   text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px;
 }
 .order-note-box p { margin: 0; color: #4a3728; font-style: italic; font-size: 14px; line-height: 1.5; }
+
+/* ETA button + controls row */
+.order-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.order-controls select { margin-top: 0; }
+.eta-btn {
+  background: var(--gold) !important;
+  color: var(--brown) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 8px 16px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  font-size: 13px !important;
+}
+.eta-btn:hover { filter: brightness(1.08); }

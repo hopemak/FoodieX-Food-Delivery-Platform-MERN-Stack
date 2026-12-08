@@ -16,21 +16,35 @@ const Skeleton = () => (
   </div>
 )
 
+const formatCountdown = (ms) => {
+  if (ms <= 0) return 'Arriving now'
+  const m = Math.floor(ms / 60000)
+  const s = Math.floor((ms % 60000) / 1000)
+  return m > 0 ? `${m} min ${String(s).padStart(2, '0')}s` : `${s}s`
+}
+
 const MyOrders = () => {
   usePageTitle("My Orders");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [points, setPoints] = useState(null);
+  const [tier, setTier] = useState(null);
   const [cancelling, setCancelling] = useState(null);
   const [ratingOrder, setRatingOrder] = useState(null);   // order being rated
   const [rateForm, setRateForm] = useState({ deliverySpeed: 5, packaging: 5, overall: 5, comment: '' });
   const [rateMsg, setRateMsg] = useState('');
   const [rateLoading, setRateLoading] = useState(false);
   const [ratedOrders, setRatedOrders] = useState([]);     // orderIds already rated
+  const [now, setNow] = useState(Date.now());
   const { token } = useAuth();
   const { t } = useLang();
   const { food_list, setCartItems } = useContext(StoreContext);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(tick)
+  }, [])
 
   const handleReorder = (order) => {
     const newCart = {};
@@ -65,6 +79,12 @@ const MyOrders = () => {
         });
         setPoints(p.data.points ?? 0);
       } catch { /* points optional */ }
+      try {
+        const t = await axios.get(`${API_URL}/api/orders/tier`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setTier(t.data);
+      } catch { /* tier optional */ }
     } catch (err) {
       console.error('Failed to fetch orders', err);
     } finally {
@@ -100,9 +120,16 @@ const MyOrders = () => {
             try {
               const data = JSON.parse(dataLine.slice(6));
               if (data.orderId) {
-                setOrders(prev => prev.map(o =>
-                  o._id === data.orderId ? { ...o, status: data.status } : o
-                ));
+                setOrders(prev => prev.map(o => {
+                  if (o._id !== data.orderId) return o;
+                  const next = { ...o };
+                  if (data.status) next.status = data.status;
+                  if (data.eta) {
+                    next.etaMinutes = data.eta.minutes;
+                    next.etaSetAt = data.eta.setAt;
+                  }
+                  return next;
+                }));
               }
             } catch {}
           }
@@ -251,6 +278,34 @@ const MyOrders = () => {
         </div>
       )}
 
+      {tier && (
+        <div className={`tier-banner tier-${tier.tier?.toLowerCase()}`}>
+          <span className="tier-icon">
+            {tier.tier === 'Gold' ? '🥇' : tier.tier === 'Silver' ? '🥈' : '🥉'}
+          </span>
+          <div className="tier-info">
+            <strong>{tier.tier} Member</strong>
+            {tier.discountPercent > 0 && (
+              <span> · {tier.discountPercent}% off every order</span>
+            )}
+            {tier.pointsToNext > 0 && (
+              <span className="tier-next"> · {tier.pointsToNext} points to {tier.tier === 'Bronze' ? 'Silver' : 'Gold'}</span>
+            )}
+            {tier.tier === 'Gold' && <span> · Maximum tier reached 🎉</span>}
+          </div>
+          <div className="tier-bar-wrap">
+            <div
+              className="tier-bar"
+              style={{
+                width: tier.tier === 'Gold'
+                  ? '100%'
+                  : `${Math.min(100, Math.round(((tier.points - (tier.tier === 'Silver' ? 50 : 0)) / (tier.nextTierAt - (tier.tier === 'Silver' ? 50 : 0))) * 100))}%`
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {loading && (
         <div className="orders-list">
           <Skeleton /><Skeleton /><Skeleton />
@@ -272,6 +327,21 @@ const MyOrders = () => {
                 <span className="order-id">{t('order')} #{order._id.slice(-6).toUpperCase()}</span>
                 <span className="order-date">{new Date(order.createdAt).toLocaleDateString()}</span>
               </div>
+
+              {order.etaMinutes && order.etaSetAt && !['delivered', 'cancelled'].includes(order.status) && (() => {
+                const target = new Date(order.etaSetAt).getTime() + order.etaMinutes * 60000
+                const remaining = target - now
+                return (
+                  <div className={`eta-banner ${remaining <= 0 ? 'arrived' : ''}`}>
+                    <span className="eta-icon">🛵</span>
+                    <span className="eta-text">
+                      {remaining > 0
+                        ? <>Arriving in <b>{formatCountdown(remaining)}</b></>
+                        : <>Should be arriving any moment now</>}
+                    </span>
+                  </div>
+                )
+              })()}
 
               <div className="order-items">
                 {order.items.map((item, idx) => (

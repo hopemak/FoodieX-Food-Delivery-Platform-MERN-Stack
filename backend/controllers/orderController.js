@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Order from "../models/order.js";
 import Food from "../models/foodModel.js";
+import User from "../models/user.js";
 import Promo from "../models/promo.js";
 import Settings from "../models/settings.js";
 import { sendOrderStatusEmail } from "../services/emailService.js";
@@ -39,6 +40,13 @@ const getMaxItems = async () => {
   } catch {
     return 8;
   }
+};
+
+// Loyalty tiers from reward points
+export const getTier = (points) => {
+  if (points >= 150) return { name: "Gold", discountPercent: 10, min: 150, next: null };
+  if (points >= 50) return { name: "Silver", discountPercent: 5, min: 50, next: 150 };
+  return { name: "Bronze", discountPercent: 0, min: 0, next: 50 };
 };
 
 // Rules: reward points (fixed for now)
@@ -121,15 +129,27 @@ export const createOrder = async (req, res) => {
       appliedPromo = code;
     }
 
+    // Loyalty tier discount (applied after promo code discount)
+    const pointsForTier = await getPoints(req.user._id);
+    const tier = getTier(pointsForTier);
+    let tierDiscount = 0;
+    if (tier.discountPercent > 0) {
+      const afterPromo = Math.max(0, subtotal - discount);
+      tierDiscount = Math.round((afterPromo * tier.discountPercent) / 100);
+    }
+
     // Reward points: 100 points = free delivery
     const points = await getPoints(req.user._id);
     const useFree = Boolean(useReward) && points >= POINTS_FOR_FREE_DELIVERY;
     const finalFee = useFree ? 0 : deliveryFee;
     const pointsUsed = useFree ? POINTS_FOR_FREE_DELIVERY : 0;
-    const totalAmount = Math.max(0, subtotal - discount) + finalFee;
+    const totalAmount = Math.max(0, subtotal - discount - tierDiscount) + finalFee;
 
     if (preview) {
-      return res.json({ subtotal, discount, deliveryFee: finalFee, total: totalAmount, points });
+      return res.json({
+        subtotal, discount, deliveryFee: finalFee, total: totalAmount, points,
+        tier: { name: tier.name, discountPercent: tier.discountPercent, discount: tierDiscount },
+      });
     }
 
     const order = await Order.create({
@@ -144,6 +164,8 @@ export const createOrder = async (req, res) => {
       promoCode: appliedPromo,
       discount,
       pointsUsed,
+      tierName: tier.name,
+      tierDiscount,
       address,
       paymentStatus: "pending",
       status: "pending",
@@ -205,8 +227,14 @@ export const updateOrderStatus = async (req, res) => {
       console.error("Email notification error:", emailErr.message);
     }
 
-    // Push real-time update to the customer
-    notifyUser(updatedOrder.user, { orderId: String(updatedOrder._id), status: updatedOrder.status });
+    // Push real-time update to the customer (include ETA if set)
+    notifyUser(updatedOrder.user, {
+      orderId: String(updatedOrder._id),
+      status: updatedOrder.status,
+      eta: updatedOrder.etaSetAt
+        ? { minutes: updatedOrder.etaMinutes, setAt: updatedOrder.etaSetAt }
+        : null,
+    });
 
     res.json(updatedOrder);
   } catch (error) {
@@ -343,4 +371,97 @@ export const orderStream = (req, res) => {
     const set = sseClients.get(userId);
     if (set) { set.delete(res); if (set.size === 0) sseClients.delete(userId); }
   });
+};
+
+// Logged in: my loyalty tier + progress
+export const getMyTier = async (req, res) => {
+  try {
+    const points = await getPoints(req.user._id);
+    const tier = getTier(points);
+    res.json({
+      points,
+      tier: tier.name,
+      discountPercent: tier.discountPercent,
+      nextTierAt: tier.next,
+      pointsToNext: tier.next ? Math.max(0, tier.next - points) : 0,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Logged in: my order history stats
+export const getMyStats = async (req, res) => {
+  try {
+    const orders = await Order.find({ user: req.user._id, status: { $ne: "cancelled" } });
+    const totalOrders = orders.length;
+    const totalSpent = orders.reduce((s, o) => s + (o.totalAmount || 0), 0);
+
+    // favourite dish by quantity
+    const dishMap = {};
+    orders.forEach(o => (o.items || []).forEach(it => {
+      const d = dishMap[it.name] || (dishMap[it.name] = { name: it.name, qty: 0, money: 0 });
+      d.qty += it.quantity;
+      d.money += it.price * it.quantity;
+    }));
+    const favourite = Object.values(dishMap).sort((a, b) => b.qty - a.qty)[0] || null;
+
+    // favourite category: need food lookup
+    const dishNames = Object.values(dishMap).map(d => d.name);
+    const foods = await Food.find({ name: { $in: dishNames } }).select("name category");
+    const catMap = {};
+    orders.forEach(o => (o.items || []).forEach(it => {
+      const f = foods.find(x => x.name === it.name);
+      if (f) catMap[f.category] = (catMap[f.category] || 0) + it.quantity;
+    }));
+    const topCategory = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+
+    // member since
+    const me = await User.findById(req.user._id).select("createdAt");
+
+    res.json({
+      totalOrders,
+      totalSpent,
+      avgOrderValue: totalOrders > 0 ? Math.round(totalSpent / totalOrders) : 0,
+      favouriteDish: favourite ? favourite.name : null,
+      favouriteDishCount: favourite ? favourite.qty : 0,
+      topCategory,
+      memberSince: me?.createdAt || null,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// Admin: set an ETA for an order — pushed to the customer over SSE instantly
+export const setOrderETA = async (req, res) => {
+  try {
+    const { etaMinutes } = req.body;
+    const minutes = Math.round(Number(etaMinutes));
+    if (!(minutes >= 1 && minutes <= 240)) {
+      return res.status(400).json({ message: "ETA must be between 1 and 240 minutes." });
+    }
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (["delivered", "cancelled"].includes(order.status)) {
+      return res.status(400).json({ message: "This order is already finished." });
+    }
+
+    order.etaMinutes = minutes;
+    order.etaSetAt = new Date();
+    await order.save();
+
+    // Push to customer over SSE
+    notifyUser(order.user, {
+      orderId: String(order._id),
+      eta: { minutes, setAt: order.etaSetAt },
+    });
+
+    res.json(order);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
 };

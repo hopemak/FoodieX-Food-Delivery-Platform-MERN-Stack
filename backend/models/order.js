@@ -46,6 +46,10 @@ const orderSchema = new mongoose.Schema(
     promoCode: String,
     discount: Number,
     pointsUsed: Number,
+    tierName: String,
+    tierDiscount: Number,
+    etaMinutes: { type: Number, default: null },   // estimated delivery time set by admin
+    etaSetAt: { type: Date, default: null },       // when the ETA was set (countdown anchor)
   },
   { timestamps: true }
 );

@@ -50,6 +50,25 @@ const Order = ({ url = API_URL }) => {
     }
   }
 
+  const setETA = async (order) => {
+    const input = window.prompt('Set estimated delivery time (minutes from now):', order.etaMinutes || 30)
+    if (input === null) return
+    const minutes = Number(input)
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) {
+      alert('Enter a whole number between 1 and 240')
+      return
+    }
+    try {
+      await axios.patch(`${url}/api/orders/${order._id}/eta`, { etaMinutes: minutes }, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      const res = await axios.get(`${url}/api/orders/admin`, { headers: { Authorization: `Bearer ${token}` } })
+      setOrders(res.data)
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to set ETA')
+    }
+  }
+
   if (!token) return <div>Please log in as admin</div>
   if (loading) return <div>Loading...</div>
   if (orders.length === 0) return <div>No orders</div>
@@ -188,15 +207,27 @@ const Order = ({ url = API_URL }) => {
           <p>Payment: {order.paymentId === 'cash-on-delivery' ? 'Cash on delivery' : order.paymentId} ({order.paymentStatus})</p>
           <p><b>Total: {formatBirr(order.totalAmount)}</b></p>
           <p>Status: <span className={`status-pill sp-${String(order.status).replace(/ /g, '-')}`}>{order.status}</span></p>
-          <select value={order.status} onChange={e => updateStatus(order._id, e.target.value)}>
-            <option value="pending">Pending</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="preparing">Preparing</option>
-            <option value="out for delivery">Out for delivery</option>
-            <option value="delivered">Delivered</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <button type="button" className="print-btn" onClick={() => printOrder(order)}>Print</button>
+          <div className="order-controls">
+            <select value={order.status} onChange={e => updateStatus(order._id, e.target.value)}>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="preparing">Preparing</option>
+              <option value="out for delivery">Out for delivery</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            {!['delivered', 'cancelled'].includes(order.status) && (
+              <button
+                type="button"
+                className="eta-btn"
+                onClick={() => setETA(order)}
+                title="Set estimated delivery time"
+              >
+                ⏱ {order.etaMinutes ? `ETA ${order.etaMinutes}m` : 'Set ETA'}
+              </button>
+            )}
+            <button type="button" className="print-btn" onClick={() => printOrder(order)}>Print</button>
+          </div>
         </div>
       ))}
     </div>

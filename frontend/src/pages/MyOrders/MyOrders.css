@@ -306,3 +306,59 @@
 }
 .rate-submit:hover { background: var(--gold); color: var(--brown); }
 .rate-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ETA countdown banner */
+.eta-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, #efe3cc, #f8efdc);
+  border-left: 4px solid var(--gold);
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0e4d0;
+  animation: etaPulse 2s infinite;
+}
+.eta-banner.arrived {
+  background: #d4f0e8;
+  border-left-color: #2e7d4f;
+}
+.eta-icon { font-size: 20px; }
+.eta-text { font-size: 14px; color: var(--brown); font-weight: 500; }
+.eta-text b { color: #8a5a00; font-size: 15px; }
+@keyframes etaPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+
+/* Loyalty tier banner */
+.tier-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  border: 1.5px solid;
+  flex-wrap: wrap;
+}
+.tier-banner.tier-bronze { background: #fdf8f0; border-color: #c8964b; }
+.tier-banner.tier-silver { background: #f4f6f9; border-color: #9aafc4; }
+.tier-banner.tier-gold   { background: #fffbea; border-color: #d4a200; }
+.tier-icon  { font-size: 26px; }
+.tier-info  { flex: 1; font-size: 14px; color: var(--brown); }
+.tier-info strong { font-size: 15px; font-weight: 800; }
+.tier-next  { color: #9a826a; }
+.tier-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.tier-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold), #e8b450);
+  transition: width 0.6s ease;
+}
