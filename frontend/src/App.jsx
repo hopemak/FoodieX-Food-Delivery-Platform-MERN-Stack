@@ -22,6 +22,7 @@ import ScrollToTop from './components/ScrollToTop/ScrollToTop'
 import PromoBar from './components/PromoBar/PromoBar'
 import Contact from './pages/contact/Contact'
 import ResetPassword from './pages/ResetPassword/ResetPassword'
+import InstallPrompt from './components/InstallPrompt/InstallPrompt'
 
 function App() {
   const [showLogin, setShowLogin] = useState(false)
@@ -65,6 +66,7 @@ function App() {
         {location.pathname !== '/contact' && <ContactSection />}
         <Footer />
         <ScrollToTop />
+        <InstallPrompt />
       </ToastProvider>
     </LanguageProvider>
   )
