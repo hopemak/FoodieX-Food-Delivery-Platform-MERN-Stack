@@ -8,14 +8,17 @@ import { useLang } from '../../i18n/LanguageContext'
 import { StoreContext } from '../../context/StoreContext'
 import { useToast } from '../Toast/Toast'
 
-const FoodItem = ({ id, name, price, description, image }) => {
+const FoodItem = ({ id, name, price, description, image, nameAm = '', nameOm = '', descAm = '', descOm = '' }) => {
   const { cartItems, addToCart, removeFromCart, ratings, favorites, toggleFavorite } = useContext(StoreContext)
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const { show } = useToast()
   const [showReviews, setShowReviews] = useState(false)
   const settings = useSettings()
   const MAX_ITEMS_PER_ORDER = settings.maxItemsPerOrder || STATIC_MAX
-  const MAX_PER_ITEM = MAX_ITEMS_PER_ORDER  // max of same item in one order
+  const MAX_PER_ITEM = MAX_ITEMS_PER_ORDER
+
+  const displayName = (lang === 'am' && nameAm) ? nameAm : (lang === 'om' && nameOm) ? nameOm : name
+  const displayDesc = (lang === 'am' && descAm) ? descAm : (lang === 'om' && descOm) ? descOm : description
 
   const isFav = favorites.includes(String(id))
   const r = ratings?.[id]
@@ -84,12 +87,12 @@ const FoodItem = ({ id, name, price, description, image }) => {
 
       <div className="food-item-info">
         <div className="food-item-name-rating">
-          <p>{name}</p>
+          <p>{displayName}</p>
           <button type="button" className="rating-btn" onClick={() => setShowReviews(true)}>
             {r ? `★ ${r.avg.toFixed(1)} (${r.count})` : `☆ ${t('newItem')}`}
           </button>
         </div>
-        <p className="food-item-desc">{description}</p>
+        <p className="food-item-desc">{displayDesc}</p>
         {showReviews && <ReviewsModal id={id} name={name} onClose={() => setShowReviews(false)} />}
         <p className="food-item-price">{formatBirr(price)}</p>
       </div>

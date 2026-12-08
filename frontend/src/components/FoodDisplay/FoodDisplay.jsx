@@ -55,6 +55,10 @@ const FoodDisplay = ({ category }) => {
               description={item.description}
               price={item.price}
               image={item.image}
+              nameAm={item.nameAm || ''}
+              nameOm={item.nameOm || ''}
+              descAm={item.descAm || ''}
+              descOm={item.descOm || ''}
             />
           ))}
         </div>
