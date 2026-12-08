@@ -57,6 +57,14 @@ const Sidebar = () => {
           <img src={assets.order_icon} alt="" />
           <p>Settings</p>
         </NavLink>
+        <NavLink to='/tables' className="sidebar-option">
+          <img src={assets.order_icon} alt="" />
+          <p>Tables &amp; QR</p>
+        </NavLink>
+        <NavLink to='/kitchen' className="sidebar-option">
+          <img src={assets.order_icon} alt="" />
+          <p>Kitchen Display</p>
+        </NavLink>
       </div>
     </div>
   )

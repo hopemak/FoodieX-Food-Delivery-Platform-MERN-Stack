@@ -13,6 +13,8 @@ import Promos from './pages/Promos/Promos'
 import Users from './pages/Users/Users'
 import Settings from './pages/Settings/Settings'
 import Categories from './pages/Categories/Categories'
+import Tables from './pages/Tables/Tables'
+import Kitchen from './pages/Kitchen/Kitchen'
 import { SITE_URL } from './config'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { NotificationProvider } from './context/NotificationContext'
@@ -99,6 +101,12 @@ const AppContent = () => {
               <Dashboard />
             </ProtectedRoute>
           } />
+          <Route path="/tables" element={
+            <ProtectedRoute>
+              <Tables />
+            </ProtectedRoute>
+          } />
+          <Route path="/kitchen" element={<Kitchen />} />
           <Route path="*" element={<Navigate to="/login" />} />
         </Routes>
       </div>

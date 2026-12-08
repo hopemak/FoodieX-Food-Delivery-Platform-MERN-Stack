@@ -1,0 +1,86 @@
+.tables-page { max-width: 900px; }
+.tables-page h3 { font-size: 24px; margin-bottom: 10px; }
+.tables-desc { color: var(--brown-light); font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+
+.tables-config {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  background: #fffaf0;
+  border: 1px solid rgba(59,36,24,0.18);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  box-shadow: 0 3px 10px rgba(59,36,24,0.08);
+}
+.tables-config label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: var(--brown);
+}
+.tables-config input {
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(59,36,24,0.3);
+  background: white;
+  color: var(--brown);
+  font-size: 14px;
+  outline: none;
+  min-width: 160px;
+}
+.tables-config input:focus { border-color: var(--gold); }
+.gen-btn {
+  background: var(--brown) !important;
+  color: var(--cream) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 22px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  align-self: flex-end;
+}
+.gen-btn.secondary {
+  background: var(--gold) !important;
+  color: var(--brown) !important;
+}
+
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.table-qr-card {
+  background: #fffaf0;
+  border: 1px solid rgba(59,36,24,0.18);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(59,36,24,0.07);
+  transition: transform .15s;
+}
+.table-qr-card:hover { transform: translateY(-2px); }
+.table-qr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.table-num { font-size: 16px; font-weight: 800; color: var(--brown); }
+.qr-print-btn {
+  background: var(--sand) !important;
+  color: var(--brown) !important;
+  border: 1px solid rgba(59,36,24,0.3) !important;
+  border-radius: 8px !important;
+  padding: 5px 12px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+.table-qr-card img { border-radius: 8px; border: 2px solid #efe3cc; }
+.qr-url { font-size: 10px; color: #9a826a; margin-top: 8px; word-break: break-all; }
