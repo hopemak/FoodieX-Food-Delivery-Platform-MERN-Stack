@@ -130,3 +130,19 @@
   25%       { transform: translateX(-8px); }
   75%       { transform: translateX(8px); }
 }
+
+/* Bill alert on kitchen card */
+.kds-bill-alert {
+  background: #c0392b;
+  color: white;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  animation: billFlash 0.8s infinite alternate;
+}
+@keyframes billFlash {
+  from { opacity: 1; }
+  to   { opacity: 0.5; }
+}

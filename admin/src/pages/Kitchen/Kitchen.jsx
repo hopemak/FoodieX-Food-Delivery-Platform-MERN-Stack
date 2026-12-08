@@ -7,7 +7,7 @@ const KITCHEN_PIN = "1234" // chef enters this to unlock
 const statusLabel = { pending: "New", confirmed: "Confirmed", preparing: "Preparing" }
 const statusColor = { pending: "#c8964b", confirmed: "#3b7ddd", preparing: "#e07b39" }
 
-const OrderCard = ({ order, onMarkPreparing, onMarkDone }) => {
+const OrderCard = ({ order, billAlert, onMarkPreparing, onMarkDone }) => {
   const [elapsed, setElapsed] = useState(0)
   useEffect(() => {
     const start = new Date(order.createdAt).getTime()
@@ -49,6 +49,10 @@ const OrderCard = ({ order, onMarkPreparing, onMarkDone }) => {
         <div className="kds-note">📝 {order.note}</div>
       )}
 
+      {billAlert && (
+        <div className="kds-bill-alert">🧾 Customer requesting bill!</div>
+      )}
+
       <div className="kds-actions">
         {order.status === 'pending' || order.status === 'confirmed' ? (
           <button className="kds-btn start" onClick={() => onMarkPreparing(order._id)}>
@@ -70,6 +74,7 @@ const Kitchen = () => {
   const [pinError, setPinError] = useState(false)
   const [orders, setOrders] = useState([])
   const [connected, setConnected] = useState(false)
+  const [billAlerts, setBillAlerts] = useState({}) // orderId → true when bill requested
   const controllerRef = useRef(null)
 
   const unlock = (e) => {
@@ -123,6 +128,11 @@ const Kitchen = () => {
                   next[idx] = msg.order
                   return next
                 })
+              } else if (msg.type === 'bill') {
+                // Flash a bill alert on the card
+                setBillAlerts(prev => ({ ...prev, [msg.orderId]: true }))
+                // Play a sound alert if available
+                try { new Audio('/bill-chime.mp3').play().catch(() => {}) } catch {}
               }
             } catch {}
           }
@@ -208,6 +218,7 @@ const Kitchen = () => {
             <OrderCard
               key={order._id}
               order={order}
+              billAlert={!!billAlerts[order._id]}
               onMarkPreparing={(id) => updateStatus(id, 'preparing')}
               onMarkDone={(id) => updateStatus(id, 'out for delivery')}
             />
