@@ -2,6 +2,7 @@ import User from "../models/user.js";
 import Promo from "../models/promo.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import validator from "validator";
 import { sendPasswordResetEmail } from "../services/emailService.js";
 
 const generateToken = (id) => {
@@ -12,7 +13,19 @@ const generateToken = (id) => {
 
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const name     = String(req.body.name     || "").trim().slice(0, 80);
+    const email    = String(req.body.email    || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+
+    if (!name || name.length < 2) {
+      return res.status(400).json({ message: "Name must be at least 2 characters." });
+    }
+    if (!validator.isEmail(email)) {
+      return res.status(400).json({ message: "Please enter a valid email address." });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters." });
+    }
 
     const userExists = await User.findOne({ email });
     if (userExists) {
@@ -70,7 +83,12 @@ export const registerUser = async (req, res) => {
 
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email    = String(req.body.email    || "").trim().toLowerCase();
+    const password = String(req.body.password || "");
+
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required." });
+    }
 
     const user = await User.findOne({ email });
 

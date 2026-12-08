@@ -12,7 +12,18 @@ const storage = multer.diskStorage({
         return cb(null, `${Date.now()}${file.originalname}`);
     }
 });
-const upload = multer({ storage: storage });
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max
+  fileFilter: (req, file, cb) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (allowed.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only JPEG, PNG, WebP and GIF images are allowed."));
+    }
+  },
+});
 
 // Routes
 foodRouter.post("/add", protect, admin, upload.single("image"), addFood);

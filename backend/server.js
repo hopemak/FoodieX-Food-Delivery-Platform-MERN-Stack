@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import { connectDB } from "./config/db.js";
 import foodRouter from "./routes/foodRoutes.js";
 import userRouter from "./routes/userRoutes.js";
@@ -15,14 +17,47 @@ import settingsRouter from "./routes/settingsRoutes.js";
 import categoryRouter from "./routes/categoryRoutes.js";
 import addressRouter from "./routes/addressRoutes.js";
 import serviceRatingRouter from "./routes/serviceRatingRoutes.js";
+import waiterRouter from "./routes/waiterRoutes.js";
+import tableRouter from "./routes/tableRoutes.js";
+import { errorHandler } from "./middleware/errorMiddleware.js";
 
 dotenv.config();
+
+// Warn loudly if the JWT secret is still the default placeholder
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith("change_this")) {
+  console.warn("\x1b[33m⚠️  WARNING: JWT_SECRET is not set or is still the default placeholder.");
+  console.warn("   Anyone can forge admin tokens. Set a strong secret in backend/.env immediately.\x1b[0m");
+}
+
 connectDB();
 
 const app = express();
 const port = process.env.PORT || 5000;
 
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
+
+// Security headers
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+
+// Global rate limit: 200 req / 15 min per IP
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 200,
+  standardHeaders: true, legacyHeaders: false,
+  message: { message: "Too many requests, please try again later." },
+});
+app.use(globalLimiter);
+
+// Stricter limiter for auth: 10 attempts / 15 min
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, max: 10,
+  standardHeaders: true, legacyHeaders: false,
+  message: { message: "Too many attempts, please try again in 15 minutes." },
+  skipSuccessfulRequests: true,
+});
+app.use("/api/user/login", authLimiter);
+app.use("/api/user/register", authLimiter);
+app.use("/api/user/forgot-password", authLimiter);
+
 app.use(cors({
   origin: [
     "http://localhost:5173",
@@ -45,6 +80,8 @@ app.use("/api/settings", settingsRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/addresses", addressRouter);
 app.use("/api/service-ratings", serviceRatingRouter);
+app.use("/api/waiter", waiterRouter);
+app.use("/api/tables", tableRouter);
 app.use("/images", express.static("uploads"));
 
 app.get("/", (req, res) => {
@@ -54,3 +91,5 @@ app.get("/", (req, res) => {
 app.listen(port, () => {
   console.log(`Server Started on http://localhost:${port}`);
 });
+
+app.use(errorHandler);
