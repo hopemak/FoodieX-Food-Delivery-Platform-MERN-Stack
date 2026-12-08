@@ -261,15 +261,18 @@ const MyOrders = () => {
     }
   }
 
-  const getStatusBadge = (status) => {
+  const getStatusBadge = (status, orderType) => {
     const map = {
       pending: '🟡', confirmed: '🔵', preparing: '🟠',
       'out for delivery': '🟢', delivered: '✅', cancelled: '🔴'
-    };
-    const emoji = map[status] || '';
-    const label = t('status_' + status) || status;
-    return `${emoji} ${label}`;
-  };
+    }
+    const emoji = map[status] || ''
+    // Use friendlier label for dine-in "out for delivery"
+    let label = t('status_' + status) || status
+    if (orderType === 'dine-in' && status === 'out for delivery') label = 'Ready — being served'
+    if (orderType === 'takeaway' && status === 'out for delivery') label = 'Ready for pickup'
+    return `${emoji} ${label}`
+  }
 
   if (!token) return (
     <div className="my-orders">
@@ -366,12 +369,19 @@ const MyOrders = () => {
 
               {order.status !== 'cancelled' && (
                 <div className="order-track">
-                  {['pending','confirmed','preparing','out for delivery','delivered'].map((s, i, arr) => (
-                    <div key={s} className={`track-step ${arr.indexOf(order.status) >= i ? 'done' : ''}`}>
-                      <span className="dot-step"></span>
-                      <small>{t('status_' + s)}</small>
-                    </div>
-                  ))}
+                  {['pending','confirmed','preparing','out for delivery','delivered'].map((s, i, arr) => {
+                    const label = order.orderType === 'dine-in' && s === 'out for delivery'
+                      ? 'Being served'
+                      : order.orderType === 'takeaway' && s === 'out for delivery'
+                      ? 'Ready'
+                      : t('status_' + s)
+                    return (
+                      <div key={s} className={`track-step ${arr.indexOf(order.status) >= i ? 'done' : ''}`}>
+                        <span className="dot-step"></span>
+                        <small>{label}</small>
+                      </div>
+                    )
+                  })}
                 </div>
               )}
 
@@ -379,7 +389,7 @@ const MyOrders = () => {
                 <span className="order-total">{t('total')}: {formatBirr(order.totalAmount)}</span>
                 <div className="order-footer-right">
                   <span className={`order-status status-${order.status.replace(/ /g, '-')}`}>
-                    {getStatusBadge(order.status)}
+                    {getStatusBadge(order.status, order.orderType)}
                   </span>
                   {order.status === 'delivered' && (
                     <button className="reorder-btn" onClick={() => handleReorder(order)}>
