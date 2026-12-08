@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import './PromoBar.css'
 import { Tag, Truck, Coffee, Gift, X } from 'lucide-react'
+import { useSettings } from '../../context/SettingsContext'
 
-const messages = [
+const staticMessages = [
   { icon: <Tag size={14} />,    text: 'Use code LEWI10 for 10% off your first order over 200 Birr' },
   { icon: <Truck size={14} />,  text: 'Free delivery when you earn 100 reward points' },
   { icon: <Coffee size={14} />, text: 'Fresh coffee & food delivered to your door in 30 minutes' },
@@ -10,6 +11,12 @@ const messages = [
 ]
 
 const PromoBar = () => {
+  const settings = useSettings()
+  // If admin set an announcement in Settings, show it as a pinned message first
+  const messages = settings.announcement
+    ? [{ icon: <Tag size={14} />, text: settings.announcement }, ...staticMessages]
+    : staticMessages
+
   const [idx, setIdx] = useState(0)
   const [visible, setVisible] = useState(true)
   const [fade, setFade] = useState(true)
@@ -23,7 +30,7 @@ const PromoBar = () => {
       }, 300)
     }, 4000)
     return () => clearInterval(timer)
-  }, [])
+  }, [messages.length])
 
   if (!visible) return null
 

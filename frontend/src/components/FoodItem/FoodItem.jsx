@@ -1,19 +1,21 @@
 import React, { useContext, useState } from 'react'
 import './FoodItem.css'
 import { assets } from '../../assets/assets'
-import { formatBirr, MAX_ITEMS_PER_ORDER } from '../../config'
+import { formatBirr, MAX_ITEMS_PER_ORDER as STATIC_MAX } from '../../config'
+import { useSettings } from '../../context/SettingsContext'
 import ReviewsModal from '../Reviews/ReviewsModal'
 import { useLang } from '../../i18n/LanguageContext'
 import { StoreContext } from '../../context/StoreContext'
 import { useToast } from '../Toast/Toast'
-
-const MAX_PER_ITEM = MAX_ITEMS_PER_ORDER  // max of same item in one order
 
 const FoodItem = ({ id, name, price, description, image }) => {
   const { cartItems, addToCart, removeFromCart, ratings, favorites, toggleFavorite } = useContext(StoreContext)
   const { t } = useLang()
   const { show } = useToast()
   const [showReviews, setShowReviews] = useState(false)
+  const settings = useSettings()
+  const MAX_ITEMS_PER_ORDER = settings.maxItemsPerOrder || STATIC_MAX
+  const MAX_PER_ITEM = MAX_ITEMS_PER_ORDER  // max of same item in one order
 
   const isFav = favorites.includes(String(id))
   const r = ratings?.[id]

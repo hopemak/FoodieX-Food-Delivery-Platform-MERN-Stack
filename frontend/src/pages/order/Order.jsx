@@ -4,7 +4,8 @@ import { StoreContext } from '../../context/StoreContext'
 import { useAuth } from '../../context/AuthContext'
 import { useNavigate, useLocation } from 'react-router-dom'
 import axios from 'axios'
-import { formatBirr, DELIVERY_ZONES, API_URL, MAX_ITEMS_PER_ORDER } from '../../config'
+import { formatBirr, API_URL, DELIVERY_ZONES as STATIC_ZONES, MAX_ITEMS_PER_ORDER as STATIC_MAX } from '../../config'
+import { useSettings } from '../../context/SettingsContext'
 import { useLang } from '../../i18n/LanguageContext'
 import usePageTitle from '../../hooks/usePageTitle'
 
@@ -12,11 +13,14 @@ const Order = () => {
   const { cartItems, food_list, getTotalCartAmount, clearCart } = useContext(StoreContext)
   const { user, loading: authLoading } = useAuth()
   const { t } = useLang()
+  const settings = useSettings()
+  const DELIVERY_ZONES = settings.deliveryZones.length > 0 ? settings.deliveryZones : STATIC_ZONES
+  const MAX_ITEMS_PER_ORDER = settings.maxItemsPerOrder || STATIC_MAX
   usePageTitle('Checkout')
   const navigate = useNavigate()
   const { state: navState } = useLocation()
   const [loading, setLoading] = useState(false)
-  const [zoneId, setZoneId] = useState(DELIVERY_ZONES[0].id)
+  const [zoneId, setZoneId] = useState(null)
   const [phone, setPhone] = useState('')
   const [note, setNote] = useState('')
   const [promoInput, setPromoInput] = useState(navState?.promoCode || '')
@@ -29,6 +33,13 @@ const Order = () => {
   const [showSaveAddress, setShowSaveAddress] = useState(false)
   const [addressLabel, setAddressLabel] = useState('Home')
   const [saveMsg, setSaveMsg] = useState('')
+
+  // Set default zone once settings (or fallback) are available
+  useEffect(() => {
+    if (zoneId === null && DELIVERY_ZONES.length > 0) {
+      setZoneId(DELIVERY_ZONES[0].id)
+    }
+  }, [DELIVERY_ZONES])
 
   useEffect(() => {
     if (!user) return

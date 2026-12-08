@@ -1,22 +1,63 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
-import { CAFE, OPEN_HOURS, DELIVERY_INFO, SOCIAL, MAP_QUERY, TIKTOK_VIDEO, GALLERY } from '../../cafeInfo'
+import { CAFE, OPEN_HOURS as STATIC_HOURS, DELIVERY_INFO, SOCIAL as STATIC_SOCIAL, MAP_QUERY as STATIC_MAP, TIKTOK_VIDEO, GALLERY } from '../../cafeInfo'
 import logo from '../../assets/logo.png'
-import { DELIVERY_ZONES, MAX_ITEMS_PER_ORDER, API_URL, formatBirr } from '../../config'
+import { DELIVERY_ZONES as STATIC_ZONES, MAX_ITEMS_PER_ORDER as STATIC_MAX, API_URL, formatBirr } from '../../config'
+import { useSettings } from '../../context/SettingsContext'
 import { useLang } from '../../i18n/LanguageContext'
 
 const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m }
-const isOpenNow = () => {
-  const n = new Date()
-  const slot = OPEN_HOURS.find(o => o.days.includes(n.getDay()))
-  const mins = n.getHours() * 60 + n.getMinutes()
-  return Boolean(slot) && mins >= toMin(slot.open) && mins < toMin(slot.close)
-}
 
 const Contact = () => {
   const { t } = useLang()
+  const settings = useSettings()
+
+  const OPEN_HOURS = (settings.openHours && settings.openHours.length > 0) ? settings.openHours : STATIC_HOURS
+  const CAFE = {
+    name: settings.cafeName || 'Woliso Lewi Cafe',
+    phone: settings.phone || '',
+    email: settings.email || '',
+    address: settings.address || '',
+    hours: (() => {
+      if (OPEN_HOURS.length === 0) return [['Monday - Saturday', '7:00 AM - 9:00 PM'], ['Sunday', '8:00 AM - 8:00 PM']]
+      const fmt = (hhmm) => {
+        const [h, m] = hhmm.split(':').map(Number)
+        const ampm = h >= 12 ? 'PM' : 'AM'
+        const h12 = h % 12 || 12
+        return m ? `${h12}:${String(m).padStart(2,'0')} ${ampm}` : `${h12} ${ampm}`
+      }
+      const names = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+      return OPEN_HOURS.map(slot => {
+        const dayNames = slot.days.map(d => names[d] || '')
+        const label = dayNames.length > 2 ? `${dayNames[0]} - ${dayNames[dayNames.length - 1]}` : dayNames.join(', ')
+        return [label, `${fmt(slot.open)} - ${fmt(slot.close)}`]
+      })
+    })(),
+  }
+  const MAP_QUERY = settings.mapQuery || STATIC_MAP
+  const SOCIAL = {
+    whatsapp: settings.whatsapp || '',
+    telegram: settings.telegram ? `https://t.me/${settings.telegram.replace('@','')}` : '',
+    facebook: settings.facebook || '',
+    instagram: settings.instagram || '',
+    tiktok: settings.tiktok || '',
+  }
+  const DELIVERY_ZONES = (settings.deliveryZones && settings.deliveryZones.length > 0) ? settings.deliveryZones : STATIC_ZONES
+  const DELIVERY = {
+    time: settings.deliveryTime || DELIVERY_INFO.time,
+    payment: settings.paymentMethod || DELIVERY_INFO.payment,
+  }
+  const MAX_ITEMS_PER_ORDER = settings.maxItemsPerOrder || STATIC_MAX
+
+  const isOpenNow = () => {
+    const n = new Date()
+    const slot = OPEN_HOURS.find(o => o.days.includes(n.getDay()))
+    const mins = n.getHours() * 60 + n.getMinutes()
+    return Boolean(slot) && mins >= toMin(slot.open) && mins < toMin(slot.close)
+  }
   const open = isOpenNow()
+
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '', website: '' })
   const [status, setStatus] = useState('')
   const [sending, setSending] = useState(false)
@@ -50,7 +91,7 @@ const Contact = () => {
           <a className="cbtn" href={tel}>📞 {t('callUs')}</a>
           <a className="cbtn" href={directions} target="_blank" rel="noreferrer">📍 {t('directions')}</a>
           {SOCIAL.whatsapp && <a className="cbtn" href={`https://wa.me/${SOCIAL.whatsapp}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
-          {SOCIAL.telegram && <a className="cbtn" href={`https://t.me/${SOCIAL.telegram}`} target="_blank" rel="noreferrer">✈️ Telegram</a>}
+          {SOCIAL.telegram && <a className="cbtn" href={SOCIAL.telegram} target="_blank" rel="noreferrer">✈️ Telegram</a>}
           {SOCIAL.facebook && <a className="cbtn" href={SOCIAL.facebook} target="_blank" rel="noreferrer">Facebook</a>}
           {SOCIAL.instagram && <a className="cbtn" href={SOCIAL.instagram} target="_blank" rel="noreferrer">Instagram</a>}
           {(SOCIAL.tiktok || TIKTOK_VIDEO) && <a className="cbtn" href={SOCIAL.tiktok || TIKTOK_VIDEO} target="_blank" rel="noreferrer">🎵 TikTok</a>}
@@ -115,8 +156,8 @@ const Contact = () => {
             {DELIVERY_ZONES.map(z => (<tr key={z.id}><td>{z.label}</td><td>{formatBirr(z.fee)}</td></tr>))}
           </tbody>
         </table>
-        <p>⏱ {t('deliveryTime')}: <b>{DELIVERY_INFO.time}</b></p>
-        <p>💵 {t('paymentMethod')}: <b>{DELIVERY_INFO.payment}</b></p>
+        <p>⏱ {t('deliveryTime')}: <b>{DELIVERY.time}</b></p>
+        <p>💵 {t('paymentMethod')}: <b>{DELIVERY.payment}</b></p>
         <p>🧺 {t('maxItems')}: <b>{MAX_ITEMS_PER_ORDER}</b></p>
         <p><Link to="/my-orders">{t('trackOrder')} →</Link></p>
       </div>

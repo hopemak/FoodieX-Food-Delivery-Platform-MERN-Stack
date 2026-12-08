@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Order from "../models/order.js";
 import Food from "../models/foodModel.js";
 import Promo from "../models/promo.js";
+import Settings from "../models/settings.js";
 import { sendOrderStatusEmail } from "../services/emailService.js";
 
 // SSE client registry: userId -> Set of response objects
@@ -14,12 +15,33 @@ export const notifyUser = (userId, data) => {
   clients.forEach(res => { try { res.write(payload); } catch {} });
 };
 
-// Keep this the same as DELIVERY_FEE in frontend/src/config.js (or set DELIVERY_FEE in backend/.env)
-// Delivery fee by distance (Birr). Keep the same ids and fees as DELIVERY_ZONES in frontend/src/config.js
-const DELIVERY_ZONES = { z1: 50, z2: 80, z3: 120 };
+// Fallback if no Settings document exists yet
+const FALLBACK_ZONES = { z1: 50, z2: 80, z3: 120 };
 
-// Rules (change here): max items per order and reward points
-const MAX_ITEMS_PER_ORDER = 8;
+// Read delivery zones from Settings (editable in admin panel), fallback to defaults
+const getDeliveryZones = async () => {
+  try {
+    const s = await Settings.findOne();
+    const zones = {};
+    (s?.deliveryZones || []).forEach((z) => { zones[z.id] = Number(z.fee); });
+    return Object.keys(zones).length > 0 ? zones : FALLBACK_ZONES;
+  } catch {
+    return FALLBACK_ZONES;
+  }
+};
+
+// Read max items per order from Settings, fallback to 8
+const getMaxItems = async () => {
+  try {
+    const s = await Settings.findOne();
+    const n = Number(s?.maxItemsPerOrder);
+    return Number.isInteger(n) && n >= 1 ? n : 8;
+  } catch {
+    return 8;
+  }
+};
+
+// Rules: reward points (fixed for now)
 const POINTS_PER_ORDER = 10;
 const POINTS_FOR_FREE_DELIVERY = 100;
 
@@ -46,7 +68,10 @@ export const createOrder = async (req, res) => {
     if (!preview && cleanPhone.length < 9) {
       return res.status(400).json({ message: "Please enter a valid phone number." });
     }
-    const zoneId = DELIVERY_ZONES[zone] !== undefined ? zone : "z1";
+    const DELIVERY_ZONES = await getDeliveryZones();
+    const MAX_ITEMS_PER_ORDER = await getMaxItems();
+    const zoneKeys = Object.keys(DELIVERY_ZONES);
+    const zoneId = DELIVERY_ZONES[zone] !== undefined ? zone : zoneKeys[0];
     const deliveryFee = DELIVERY_ZONES[zoneId];
 
     // Prices and total are calculated here from the database, never trusted from the browser
