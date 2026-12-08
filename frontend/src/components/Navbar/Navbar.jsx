@@ -6,7 +6,6 @@ import { StoreContext } from '../../context/StoreContext';
 import { useAuth } from '../../context/AuthContext';
 import { ADMIN_URL } from '../../config';
 import { useLang } from '../../i18n/LanguageContext';
-import { useTheme } from '../../context/ThemeContext';
 import MobileMenu from '../MobileMenu/MobileMenu';
 
 const Navbar = ({ setShowLogin }) => {
@@ -19,7 +18,6 @@ const Navbar = ({ setShowLogin }) => {
   const { user, token, logout } = useAuth();
   useEffect(() => { if (refreshFavorites) refreshFavorites(); }, [token]);
   const { t, lang, setLang } = useLang();
-  const { theme, toggleTheme } = useTheme();
 
   const handleLogout = () => { logout(); navigate('/'); };
   const cartCount = getTotalCartAmount();
@@ -57,14 +55,6 @@ const Navbar = ({ setShowLogin }) => {
         </ul>
 
         <div className="navbar-right">
-          <button
-            className="theme-toggle"
-            onClick={toggleTheme}
-            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            title={theme === 'light' ? 'Dark mode' : 'Light mode'}
-          >
-            {theme === 'light' ? '🌙' : '☀️'}
-          </button>
           <select className="lang-select" value={lang} onChange={(e) => setLang(e.target.value)}>
             <option value="en">English</option>
             <option value="am">አማርኛ</option>

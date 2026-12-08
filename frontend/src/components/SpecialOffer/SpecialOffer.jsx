@@ -1,14 +1,31 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import './SpecialOffer.css'
 import { Percent, Truck, Leaf, Banknote, ArrowRight, Copy } from 'lucide-react'
 import { useToast } from '../Toast/Toast'
+import axios from 'axios'
+import { API_URL } from '../../config'
 
 const SpecialOffer = () => {
   const { show } = useToast()
+  const [promo, setPromo] = useState(null)
+
+  useEffect(() => {
+    axios.get(`${API_URL}/api/promos/public`)
+      .then(res => {
+        const list = res.data || []
+        if (list.length > 0) setPromo(list[0])
+      })
+      .catch(() => {})
+  }, [])
+
+  const code = promo?.code || 'LEWI10'
+  const desc = promo
+    ? promo.description
+    : '10% off your first order over 200 Birr'
 
   const copyCode = () => {
-    navigator.clipboard.writeText('LEWI10').then(() => {
-      show('Code LEWI10 copied to clipboard!', 'success', 2500)
+    navigator.clipboard.writeText(code).then(() => {
+      show(`Code ${code} copied to clipboard!`, 'success', 2500)
     })
   }
 
@@ -18,10 +35,10 @@ const SpecialOffer = () => {
       <div className="offer-left">
         <div className="offer-badge">
           <Percent size={13} strokeWidth={2.5} />
-          Limited Time Offer
+          Active Offer
         </div>
-        <h2>Your First Order,<br /><span>10% Off</span></h2>
-        <p>Use code <strong>LEWI10</strong> at checkout on any order over 200 Birr. Fresh food, fast delivery.</p>
+        <h2>Your Next Order,<br /><span>Discounted</span></h2>
+        <p>Use code <strong>{code}</strong> at checkout — {desc}.</p>
 
         <div className="offer-features">
           <div className="offer-feature">
@@ -43,7 +60,7 @@ const SpecialOffer = () => {
       <div className="offer-right">
         <p className="offer-code-label">Your discount code</p>
         <button className="offer-code" onClick={copyCode} title="Click to copy">
-          <span>LEWI10</span>
+          <span>{code}</span>
           <Copy size={16} strokeWidth={2} />
         </button>
         <p className="offer-code-hint">Click to copy</p>

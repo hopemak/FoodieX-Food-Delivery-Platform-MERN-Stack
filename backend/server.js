@@ -62,6 +62,8 @@ app.use(cors({
   origin: [
     "http://localhost:5173",
     "http://localhost:5176",
+    "http://10.230.12.157:5173",  // local network (phones on same WiFi)
+    "http://10.230.12.157:5176",
   ],
   credentials: true,
   exposedHeaders: ["Content-Type"],

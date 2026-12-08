@@ -1,6 +1,24 @@
 import Promo from "../models/promo.js";
 import Order from "../models/order.js";
 
+// Public: active promo codes visible to all customers
+export const getPublicPromos = async (req, res) => {
+  try {
+    const now = new Date();
+    const promos = await Promo.find({ active: true }).sort({ createdAt: -1 });
+    const visible = promos.filter(p => !p.expires || new Date(p.expires + "T23:59:59") >= now);
+    res.json(visible.map(p => ({
+      code:        p.code,
+      percent:     p.percent,
+      fixed:       p.fixed,
+      minOrder:    p.minOrder,
+      description: p.percent
+        ? `${p.percent}% off${p.minOrder ? ` on orders over ${p.minOrder} Birr` : ''}`
+        : `${p.fixed} Birr off${p.minOrder ? ` on orders over ${p.minOrder} Birr` : ''}`,
+    })));
+  } catch (e) { res.status(500).json({ message: "Server error" }); }
+};
+
 // Admin: list all promos with usage counts
 export const getPromos = async (req, res) => {
   try {
