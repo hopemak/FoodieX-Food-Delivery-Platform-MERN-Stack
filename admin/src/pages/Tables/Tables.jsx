@@ -43,7 +43,7 @@ const TableQR = ({ tableNumber, siteUrl }) => {
 }
 
 const Tables = () => {
-  const [siteUrl, setSiteUrl] = useState('http://localhost:5173')
+  const [siteUrl, setSiteUrl] = useState('http://10.230.12.157:5173')
   const [count, setCount] = useState(10)
   const [prefix, setPrefix] = useState('')
   const [generated, setGenerated] = useState(false)
