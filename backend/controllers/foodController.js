@@ -117,3 +117,20 @@ export const toggleFeatured = async (req, res) => {
     res.status(500).json({ success: false, message: "Error toggling featured" });
   }
 };
+// Admin: set stock quantity for a food item
+export const setStock = async (req, res) => {
+  try {
+    const food = await foodModel.findById(req.body.id);
+    if (!food) return res.json({ success: false, message: "Food not found" });
+    const qty = (req.body.stock === null || req.body.stock === "") ? null : Number(req.body.stock);
+    food.stock = qty;
+    // Auto-mark unavailable when stock hits 0
+    if (qty !== null && qty <= 0) food.available = false;
+    if (qty !== null && qty > 0 && !food.available) food.available = true;
+    await food.save();
+    res.json({ success: true, stock: food.stock, available: food.available });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ success: false, message: "Error setting stock" });
+  }
+};

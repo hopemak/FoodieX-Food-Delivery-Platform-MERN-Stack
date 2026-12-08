@@ -204,6 +204,18 @@ export const createOrder = async (req, res) => {
       },
     });
 
+    // Deduct stock for each ordered item
+    for (const item of orderItems) {
+      await Food.updateOne(
+        { _id: item.foodId, stock: { $gt: 0 } },
+        { $inc: { stock: -item.quantity } }
+      );
+      await Food.updateOne(
+        { _id: item.foodId, stock: { $lte: 0 }, stock: { $ne: null } },
+        { available: false }
+      );
+    }
+
     res.status(201).json(order);
   } catch (error) {
     console.error(error);

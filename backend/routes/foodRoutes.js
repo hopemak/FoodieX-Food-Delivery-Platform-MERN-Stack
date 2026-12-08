@@ -1,5 +1,5 @@
 import express from "express";
-import { addFood, listFood, removeFood, updateFood, toggleAvailability, toggleFeatured } from "../controllers/foodController.js";
+import { addFood, listFood, removeFood, updateFood, toggleAvailability, toggleFeatured, setStock } from "../controllers/foodController.js";
 import multer from "multer";
 import { protect, admin } from "../middleware/authMiddleware.js";
 
@@ -32,4 +32,5 @@ foodRouter.post("/remove", protect, admin, removeFood);
 foodRouter.post("/update", protect, admin, upload.single("image"), updateFood);
 foodRouter.post("/toggle-availability", protect, admin, toggleAvailability);
 foodRouter.post("/toggle-featured", protect, admin, toggleFeatured);
+foodRouter.post("/set-stock", protect, admin, setStock);
 export default foodRouter;

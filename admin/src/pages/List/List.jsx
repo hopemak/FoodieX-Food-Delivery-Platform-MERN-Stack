@@ -85,6 +85,15 @@ const EditModal = ({ item, token, onClose, onSaved }) => {
             </label>
           </div>
 
+          <div className="edit-row-two" style={{gridTemplateColumns:'1fr'}}>
+            <label>Amharic Name (አማርኛ)
+              <input name="nameAm" value={data.nameAm || ''} onChange={handleChange} placeholder="Optional" />
+            </label>
+            <label>Afaan Oromoo Name
+              <input name="nameOm" value={data.nameOm || ''} onChange={handleChange} placeholder="Optional" />
+            </label>
+          </div>
+
           {error && <p className="edit-error">{error}</p>}
 
           <div className="edit-modal-actions">
@@ -146,6 +155,25 @@ const List = () => {
     }
   }
 
+  const handleSetStock = async (foodId, currentStock) => {
+    const input = window.prompt(
+      'Set stock (number = limited, blank = unlimited, 0 = out of stock):',
+      currentStock === null ? '' : String(currentStock)
+    )
+    if (input === null) return
+    const qty = input.trim() === '' ? null : Number(input.trim())
+    if (input.trim() !== '' && (isNaN(qty) || qty < 0)) {
+      alert('Enter a valid number or leave blank for unlimited')
+      return
+    }
+    try {
+      await axios.post(`${url}/api/food/set-stock`, { id: foodId, stock: qty }, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      await fetchList()
+    } catch { alert('Error setting stock') }
+  }
+
   useEffect(() => { fetchList() }, [])
 
   return (
@@ -159,6 +187,7 @@ const List = () => {
           <b>Price</b>
           <b>Status</b>
           <b>Featured</b>
+          <b>Stock</b>
           <b>Edit</b>
           <b>Remove</b>
         </div>
@@ -189,6 +218,21 @@ const List = () => {
               </span>
             </p>
             <p className="edit-link" onClick={() => setEditItem(item)}>✏️ Edit</p>
+            <p>
+              <span
+                className={
+                  item.stock === null ? 'avail-badge avail-on' :
+                  item.stock === 0 ? 'avail-badge avail-off' : 'avail-badge avail-on'
+                }
+                onClick={() => handleSetStock(item._id, item.stock)}
+                title="Click to set stock"
+                style={{ cursor: 'pointer' }}
+              >
+                {item.stock === null ? '∞ Unlimited' :
+                 item.stock === 0 ? '0 Out of stock' :
+                 `${item.stock} left`}
+              </span>
+            </p>
             <p className="cursor" onClick={() => removeFood(item._id)}>✕</p>
           </div>
         ))}
