@@ -8,3 +8,7 @@ dist
 *.bak[0-9]
 patch-*.mjs
 nul
+
+# Runtime log files
+*.log
+backend/server.log
