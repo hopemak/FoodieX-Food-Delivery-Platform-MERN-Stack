@@ -30,6 +30,10 @@ const EditModal = ({ item, token, onClose, onSaved }) => {
       fd.append('description', data.description)
       fd.append('price', data.price)
       fd.append('category', data.category)
+      fd.append('nameAm', data.nameAm || '')
+      fd.append('nameOm', data.nameOm || '')
+      fd.append('descAm', data.descAm || '')
+      fd.append('descOm', data.descOm || '')
       if (image) fd.append('image', image)
 
       const res = await axios.post(`${API_URL}/api/food/update`, fd, {

@@ -69,3 +69,6 @@
   .users-row { grid-template-columns: 1fr 1fr; }
   .users-row .u-date, .users-header span:nth-child(4) { display: none; }
 }
+
+/* Waiter role badge */
+.role-badge.waiter { background: rgba(59,130,246,0.12); color: #1e40af; }

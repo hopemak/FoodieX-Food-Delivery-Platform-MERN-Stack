@@ -204,15 +204,16 @@ export const createOrder = async (req, res) => {
       },
     });
 
-    // Deduct stock for each ordered item
+    // Deduct stock for each ordered item (safe single-key queries)
     for (const item of orderItems) {
       await Food.updateOne(
         { _id: item.foodId, stock: { $gt: 0 } },
         { $inc: { stock: -item.quantity } }
       );
+      // Auto-hide if stock is now 0 or below
       await Food.updateOne(
-        { _id: item.foodId, stock: { $lte: 0 }, stock: { $ne: null } },
-        { available: false }
+        { _id: item.foodId, stock: { $lte: 0 }, available: true },
+        { $set: { available: false } }
       );
     }
 

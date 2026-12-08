@@ -75,6 +75,10 @@ export const updateFood = async (req, res) => {
     if (req.body.description) food.description = req.body.description;
     if (req.body.price)       food.price       = Number(req.body.price);
     if (req.body.category)    food.category    = req.body.category;
+    if (req.body.nameAm !== undefined) food.nameAm = req.body.nameAm;
+    if (req.body.nameOm !== undefined) food.nameOm = req.body.nameOm;
+    if (req.body.descAm !== undefined) food.descAm = req.body.descAm;
+    if (req.body.descOm !== undefined) food.descOm = req.body.descOm;
 
     if (req.file) {
       // delete old image
