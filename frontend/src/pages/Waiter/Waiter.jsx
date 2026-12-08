@@ -16,6 +16,8 @@ const Waiter = () => {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [serving, setServing] = useState(null)
+  const [confirming, setConfirming] = useState(null)
+  const [billAlerts, setBillAlerts] = useState([])
   const controllerRef = useRef(null)
 
   // Guard — only waiters and admins
@@ -64,7 +66,10 @@ const Waiter = () => {
             try {
               const msg = JSON.parse(line.slice(6))
               if (msg.type === 'update' || msg.type === 'new' || msg.type === 'init') {
-                fetchOrders() // re-fetch on any kitchen event
+                fetchOrders()
+              } else if (msg.type === 'bill') {
+                setBillAlerts(prev => [...prev, msg.orderId])
+                fetchOrders()
               }
             } catch {}
           }
@@ -76,6 +81,20 @@ const Waiter = () => {
     connect()
     return () => controllerRef.current?.abort()
   }, [token])
+
+  const confirmOrder = async (id) => {
+    setConfirming(id)
+    try {
+      await axios.patch(`${API_URL}/api/waiter/orders/${id}/confirm`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      fetchOrders()
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to confirm order')
+    } finally {
+      setConfirming(null)
+    }
+  }
 
   const markServed = async (id) => {
     setServing(id)
@@ -91,6 +110,9 @@ const Waiter = () => {
     }
   }
 
+  const pendingCount = orders.filter(o => o.status === 'pending').length
+  const billCount    = billAlerts.length
+
   const dineInOrders = orders.filter(o => o.orderType === 'dine-in')
   const otherOrders  = orders.filter(o => o.orderType !== 'dine-in')
 
@@ -98,7 +120,15 @@ const Waiter = () => {
     <div className="waiter-page">
       <div className="waiter-header">
         <h2>🍽 Waiter Dashboard</h2>
-        <span className="waiter-count">{orders.length} active orders</span>
+        <div style={{ display:'flex', gap:10, alignItems:'center' }}>
+          {pendingCount > 0 && (
+            <span className="waiter-alert-badge">🔔 {pendingCount} new order{pendingCount > 1 ? 's' : ''}</span>
+          )}
+          {billCount > 0 && (
+            <span className="waiter-bill-badge">🧾 {billCount} bill request{billCount > 1 ? 's' : ''}</span>
+          )}
+          <span className="waiter-count">{orders.length} active</span>
+        </div>
       </div>
 
       {loading && <div className="waiter-loading">Loading orders…</div>}
@@ -141,18 +171,29 @@ const Waiter = () => {
 
                 <div className="waiter-footer">
                   <span className="waiter-total">{formatBirr(order.totalAmount)}</span>
-                  {order.billRequested && (
-                    <span className="bill-badge">🧾 Bill Requested</span>
-                  )}
-                  {order.status === 'out for delivery' && (
-                    <button
-                      className="waiter-serve-btn"
-                      onClick={() => markServed(order._id)}
-                      disabled={serving === order._id}
-                    >
-                      {serving === order._id ? 'Marking…' : '✅ Mark Served'}
-                    </button>
-                  )}
+                  <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
+                    {(order.billRequested || billAlerts.includes(order._id)) && (
+                      <span className="bill-badge">🧾 Bill Requested</span>
+                    )}
+                    {order.status === 'pending' && (
+                      <button
+                        className="waiter-confirm-btn"
+                        onClick={() => confirmOrder(order._id)}
+                        disabled={confirming === order._id}
+                      >
+                        {confirming === order._id ? 'Confirming…' : '✅ Confirm Order'}
+                      </button>
+                    )}
+                    {order.status === 'out for delivery' && (
+                      <button
+                        className="waiter-serve-btn"
+                        onClick={() => markServed(order._id)}
+                        disabled={serving === order._id}
+                      >
+                        {serving === order._id ? 'Marking…' : '🍽 Served'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

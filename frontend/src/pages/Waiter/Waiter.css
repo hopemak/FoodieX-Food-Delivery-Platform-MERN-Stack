@@ -150,3 +150,43 @@
 @media (max-width: 600px) {
   .waiter-grid { grid-template-columns: 1fr; }
 }
+
+/* New order alert badge */
+.waiter-alert-badge {
+  background: #c0392b;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 20px;
+  animation: badgePulse 1s infinite alternate;
+}
+.waiter-bill-badge {
+  background: #8a5c00;
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 20px;
+  animation: badgePulse 1s infinite alternate;
+}
+@keyframes badgePulse {
+  from { opacity: 1; }
+  to   { opacity: 0.6; }
+}
+
+/* Confirm order button */
+.waiter-confirm-btn {
+  background: #3b7ddd;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.waiter-confirm-btn:hover { background: #1f5bbf; }
+.waiter-confirm-btn:disabled { opacity: 0.55; cursor: not-allowed; }
