@@ -23,6 +23,7 @@ import PromoBar from './components/PromoBar/PromoBar'
 import Contact from './pages/contact/Contact'
 import ResetPassword from './pages/ResetPassword/ResetPassword'
 import InstallPrompt from './components/InstallPrompt/InstallPrompt'
+import Waiter from './pages/Waiter/Waiter'
 
 function App() {
   const [showLogin, setShowLogin] = useState(false)
@@ -58,6 +59,7 @@ function App() {
             <Route path='/about'           element={<About />} />
             <Route path='/contact'         element={<Contact />} />
             <Route path='/reset-password'  element={<ResetPassword />} />
+            <Route path='/waiter'          element={<Waiter />} />
             <Route path='/admin/dashboard' element={<AdminDashboard />} />
             <Route path='*'               element={<NotFound />} />
           </Routes>

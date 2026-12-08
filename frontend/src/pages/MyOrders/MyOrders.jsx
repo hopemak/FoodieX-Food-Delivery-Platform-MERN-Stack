@@ -151,8 +151,20 @@ const MyOrders = () => {
     };
   }, [token]);
 
-  const handleCancel = async (orderId) => {
-    if (!window.confirm('Are you sure you want to cancel this order?')) return;
+  const [calledBill, setCalledBill] = useState([])
+
+  const handleCallBill = async (orderId) => {
+    try {
+      await axios.patch(`${API_URL}/api/waiter/orders/${orderId}/bill`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      setCalledBill(prev => [...prev, orderId])
+    } catch {
+      alert('Could not send bill request. Please ask your waiter.')
+    }
+  }
+
+  const handleCancel = async (orderId) => {    if (!window.confirm('Are you sure you want to cancel this order?')) return;
     setCancelling(orderId);
     try {
       await axios.patch(`${API_URL}/api/orders/${orderId}/cancel`, {}, {
@@ -391,6 +403,16 @@ const MyOrders = () => {
                       disabled={cancelling === order._id}
                     >
                       {cancelling === order._id ? 'Cancelling…' : 'Cancel Order'}
+                    </button>
+                  )}
+                  {order.orderType === 'dine-in' &&
+                   ['confirmed','preparing','out for delivery'].includes(order.status) && (
+                    <button
+                      className={`bill-btn ${calledBill.includes(order._id) ? 'called' : ''}`}
+                      onClick={() => handleCallBill(order._id)}
+                      disabled={calledBill.includes(order._id)}
+                    >
+                      {calledBill.includes(order._id) ? '🧾 Bill Requested' : '🧾 Call the Bill'}
                     </button>
                   )}
                 </div>

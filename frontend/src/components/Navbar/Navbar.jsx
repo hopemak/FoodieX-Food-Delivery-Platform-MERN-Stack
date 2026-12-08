@@ -112,6 +112,9 @@ const Navbar = ({ setShowLogin }) => {
                   <Link to="/admin/dashboard" className="my-orders-link">📊 Stats</Link>
                 </>
               )}
+              {(user.isWaiter || user.isAdmin) && (
+                <Link to="/waiter" className="my-orders-link">🍽 Waiter</Link>
+              )}
               <button onClick={handleLogout} className="logout-btn">{t('logout')}</button>
             </>
           )}
