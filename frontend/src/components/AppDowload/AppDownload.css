@@ -45,3 +45,50 @@
         font-size: 20px;
     }
 }
+/* PWA install button */
+.app-install-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--brown);
+  color: var(--cream);
+  border: none;
+  border-radius: 14px;
+  padding: 14px 28px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s, transform 0.2s;
+  box-shadow: 0 4px 16px rgba(59,36,24,0.3);
+}
+.app-install-btn:hover { background: var(--gold); color: var(--brown); transform: translateY(-2px); }
+.app-install-btn span:first-child { font-size: 28px; }
+.app-install-btn div { display: flex; flex-direction: column; text-align: left; }
+.app-install-btn small { font-size: 11px; opacity: 0.8; }
+.app-install-btn strong { font-size: 16px; font-weight: 700; }
+
+.app-installed-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #d4f0e8;
+  color: #0a6644;
+  border-radius: 50px;
+  padding: 12px 24px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.app-browser-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fdf8f2;
+  border: 1.5px dashed var(--gold);
+  border-radius: 14px;
+  padding: 14px 20px;
+  color: #6b4f3a;
+  font-size: 14px;
+  max-width: 400px;
+  text-align: left;
+}
+.app-browser-hint span:first-child { font-size: 24px; flex-shrink: 0; }
