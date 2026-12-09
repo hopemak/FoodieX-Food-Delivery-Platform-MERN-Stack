@@ -1,5 +1,5 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom';
 import React, { useState, useContext, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import './Navbar.css';
 import { assets } from '../../assets/assets';
 import { StoreContext } from '../../context/StoreContext';
@@ -7,6 +7,10 @@ import { useAuth } from '../../context/AuthContext';
 import { ADMIN_URL } from '../../config';
 import { useLang } from '../../i18n/LanguageContext';
 import MobileMenu from '../MobileMenu/MobileMenu';
+import {
+  ShoppingCart, Heart, User, LogOut, Search, X,
+  ClipboardList, LayoutDashboard, UtensilsCrossed, ShieldCheck,
+} from 'lucide-react';
 
 const Navbar = ({ setShowLogin }) => {
   const [menu, setMenu] = useState("home");
@@ -20,48 +24,66 @@ const Navbar = ({ setShowLogin }) => {
   const { t, lang, setLang } = useLang();
 
   const handleLogout = () => { logout(); navigate('/'); };
-  const cartCount = getTotalCartAmount();
+  const totalQty = Object.values(cartItems).reduce((n, q) => n + (q > 0 ? q : 0), 0);
 
-  // When typing in search, navigate to home and scroll to food section
   const handleSearchChange = (e) => {
     setSearch(e.target.value);
-    if (location.pathname !== '/') {
-      navigate('/');
-    }
+    if (location.pathname !== '/') navigate('/');
   };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (location.pathname !== '/') {
-      navigate('/');
-    }
-    // scroll to food display after a tick so the page renders first
+    if (location.pathname !== '/') navigate('/');
     setTimeout(() => {
-      const el = document.getElementById('food-display');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('food-display')?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
 
   return (
     <>
       <nav className="navbar">
-        <Link to='/'><img src={assets.logo} alt="Logo" className="logo" /></Link>
+        {/* Logo */}
+        <Link to='/' className="nav-logo-link">
+          <img src={assets.logo} alt="Woliso Lewi Cafe" className="logo" />
+        </Link>
 
+        {/* Main nav links */}
         <ul className="navbar-menu">
-          <Link to='/' onClick={() => setMenu("home")} className={menu === "home" ? "active" : ""}>{t('home')}</Link>
-          <a href="#explore-menu" onClick={() => setMenu("menu")} className={menu === "menu" ? "active" : ""}>{t('menu')}</a>
-          <Link to="/about" onClick={() => setMenu("about")} className={menu === "about" ? "active" : ""}>About</Link>
-          <Link to="/contact" onClick={() => setMenu("contact-us")} className={menu === "contact-us" ? "active" : ""}>{t('contactUs')}</Link>
+          <li>
+            <Link to='/' onClick={() => setMenu("home")} className={`nav-link ${menu === "home" ? "active" : ""}`}>
+              {t('home')}
+            </Link>
+          </li>
+          <li>
+            <a href="#explore-menu" onClick={() => setMenu("menu")} className={`nav-link ${menu === "menu" ? "active" : ""}`}>
+              {t('menu')}
+            </a>
+          </li>
+          <li>
+            <Link to="/about" onClick={() => setMenu("about")} className={`nav-link ${menu === "about" ? "active" : ""}`}>
+              About
+            </Link>
+          </li>
+          <li>
+            <Link to="/contact" onClick={() => setMenu("contact-us")} className={`nav-link ${menu === "contact-us" ? "active" : ""}`}>
+              {t('contactUs')}
+            </Link>
+          </li>
         </ul>
 
+        {/* Right section */}
         <div className="navbar-right">
+
+          {/* Language */}
           <select className="lang-select" value={lang} onChange={(e) => setLang(e.target.value)}>
-            <option value="en">English</option>
-            <option value="am">አማርኛ</option>
-            <option value="om">Afaan Oromoo</option>
+            <option value="en">EN</option>
+            <option value="am">አማ</option>
+            <option value="om">OM</option>
           </select>
 
+          {/* Search */}
           <form className="navbar-search-container" onSubmit={handleSearchSubmit}>
+            <Search size={15} className="search-icon-lucide" />
             <input
               type="text"
               placeholder={t('search')}
@@ -70,49 +92,67 @@ const Navbar = ({ setShowLogin }) => {
               className="search-input"
             />
             {search && (
-              <button
-                type="button"
-                className="search-clear-btn"
-                onClick={() => setSearch('')}
-                aria-label="Clear search"
-              >✕</button>
+              <button type="button" className="search-clear-btn" onClick={() => setSearch('')} aria-label="Clear">
+                <X size={13} />
+              </button>
             )}
-            <button type="submit" className="search-submit-btn" aria-label="Search">
-              <img src={assets.search_icon} alt="Search" className="search-icon" />
-            </button>
           </form>
 
-          <div className="navbar-search-icon">
-            <Link to='/cart'><img src={assets.basket_icon} alt="Cart" /></Link>
-            {cartCount > 0 && (
-              <div className="dot cart-count">
-                {Object.values(cartItems).reduce((n, q) => n + (q > 0 ? q : 0), 0)}
-              </div>
-            )}
-          </div>
+          {/* Cart */}
+          <Link to='/cart' className="nav-icon-btn" aria-label="Cart">
+            <ShoppingCart size={22} />
+            {totalQty > 0 && <span className="nav-badge">{totalQty}</span>}
+          </Link>
 
+          {/* Logged in */}
           {user && (
             <>
-              <Link to="/my-orders" className="my-orders-link">{t('myOrders')}</Link>
-              <Link to="/favorites" className="my-orders-link">♥ {t('favorites')}</Link>
-              <Link to="/profile" className="my-orders-link">👤 {user.name?.split(' ')[0]}</Link>
+              <Link to="/my-orders" className="nav-icon-btn" title="My Orders">
+                <ClipboardList size={22} />
+              </Link>
+
+              <Link to="/favorites" className="nav-icon-btn" title="Favourites">
+                <Heart size={22} />
+              </Link>
+
+              {/* Profile with name */}
+              <Link to="/profile" className="nav-user-btn" title="Profile">
+                <User size={16} />
+                <span>{user.name?.split(' ')[0]}</span>
+              </Link>
+
               {user.isAdmin && (
                 <>
-                  <a href={`${ADMIN_URL}/#token=${token}`} className="my-orders-link">{t('adminPanel')}</a>
-                  <Link to="/admin/dashboard" className="my-orders-link">📊 Stats</Link>
+                  <a href={`${ADMIN_URL}/#token=${token}`} className="nav-icon-btn" title="Admin Panel">
+                    <ShieldCheck size={22} />
+                  </a>
+                  <Link to="/admin/dashboard" className="nav-icon-btn" title="Stats">
+                    <LayoutDashboard size={22} />
+                  </Link>
                 </>
               )}
+
               {(user.isWaiter || user.isAdmin) && (
-                <Link to="/waiter" className="my-orders-link">🍽 Waiter</Link>
+                <Link to="/waiter" className="nav-icon-btn" title="Waiter Dashboard">
+                  <UtensilsCrossed size={22} />
+                </Link>
               )}
-              <button onClick={handleLogout} className="logout-btn">{t('logout')}</button>
+
+              <button onClick={handleLogout} className="nav-logout-btn" title="Logout">
+                <LogOut size={16} />
+                <span>{t('logout')}</span>
+              </button>
             </>
           )}
 
+          {/* Guest sign-in */}
           {!user && (
-            <button onClick={() => setShowLogin(true)}>{t('signIn')}</button>
+            <button onClick={() => setShowLogin(true)} className="nav-signin-btn">
+              {t('signIn')}
+            </button>
           )}
 
+          {/* Hamburger */}
           <button className="hamburger-btn" onClick={() => setMobileOpen(true)} aria-label="Open menu">
             <span /><span /><span />
           </button>
