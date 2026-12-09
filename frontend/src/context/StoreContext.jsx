@@ -66,7 +66,12 @@ const StoreContextProvider = (props) => {
 
   // Favorites
   const [favorites, setFavorites] = useState([]);
+
   const authHeader = () => {
+    // Use the globally set axios auth header (kept in sync by AuthContext)
+    const auth = axios.defaults.headers.common["Authorization"];
+    if (auth) return { headers: { Authorization: auth } };
+    // Fallback: read directly from localStorage
     try {
       const tk = localStorage.getItem("token");
       return tk ? { headers: { Authorization: `Bearer ${tk}` } } : null;
@@ -77,8 +82,23 @@ const StoreContextProvider = (props) => {
     if (!h) { setFavorites([]); return; }
     axios.get(`${API_URL}/api/favorites`, h)
       .then((res) => setFavorites(res.data || []))
-      .catch(() => {});
+      .catch((err) => console.error("refreshFavorites failed:", err.response?.data || err.message));
   };
+
+  // Load favorites on mount + re-load when token appears/changes
+  useEffect(() => {
+    refreshFavorites();
+    // Listen for storage events (login/logout in another tab)
+    const onStorage = (e) => { if (e.key === "token") refreshFavorites(); };
+    window.addEventListener("storage", onStorage);
+    // Also listen for a custom "auth-changed" event fired after login/logout
+    const onAuth = () => refreshFavorites();
+    window.addEventListener("auth-changed", onAuth);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("auth-changed", onAuth);
+    };
+  }, []);
   const toggleFavorite = async (foodId) => {
     const h = authHeader();
     if (!h) return false;
@@ -86,7 +106,10 @@ const StoreContextProvider = (props) => {
       const res = await axios.post(`${API_URL}/api/favorites/toggle`, { foodId }, h);
       setFavorites(res.data.favorites || []);
       return true;
-    } catch { return false; }
+    } catch (err) {
+      console.error("toggleFavorite failed:", err.response?.data || err.message);
+      return false;
+    }
   };
 
   const clearCart = () => {

@@ -52,6 +52,7 @@ export const AuthProvider = ({ children }) => {
       setToken(token);
       setUser(user);
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+      window.dispatchEvent(new Event("auth-changed"));
       return { success: true, token, isAdmin: !!user.isAdmin };
     } catch (error) {
       return { success: false, message: error.response?.data?.message || "Login failed" };
@@ -70,6 +71,7 @@ export const AuthProvider = ({ children }) => {
       setToken(token);
       setUser(user);
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+      window.dispatchEvent(new Event("auth-changed"));
       return { success: true, token, isAdmin: !!user.isAdmin };
     } catch (error) {
       return { success: false, message: error.response?.data?.message || "Registration failed" };
@@ -81,6 +83,7 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setUser(null);
     delete axios.defaults.headers.common["Authorization"];
+    window.dispatchEvent(new Event("auth-changed"));
   };
 
   const value = {
