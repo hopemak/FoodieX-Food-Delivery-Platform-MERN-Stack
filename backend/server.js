@@ -47,10 +47,12 @@ const globalLimiter = rateLimit({
 });
 app.use(globalLimiter);
 
-// Stricter limiter for auth: 10 attempts / 15 min
+// Stricter limiter for auth: 30 attempts / 15 min per IP
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, max: 10,
-  standardHeaders: true, legacyHeaders: false,
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
   message: { message: "Too many attempts, please try again in 15 minutes." },
   skipSuccessfulRequests: true,
 });
