@@ -60,13 +60,26 @@ app.use("/api/user/login", authLimiter);
 app.use("/api/user/register", authLimiter);
 app.use("/api/user/forgot-password", authLimiter);
 
+// CORS — allow local dev + production Vercel URLs from env
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5176",
+  "http://10.230.12.157:5173",
+  "http://10.230.12.157:5176",
+  // Production URLs — set FRONTEND_URL and ADMIN_URL in Render env vars
+  ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
+  ...(process.env.ADMIN_URL    ? [process.env.ADMIN_URL]    : []),
+];
+
 app.use(cors({
-  origin: [
-    "http://localhost:5173",
-    "http://localhost:5176",
-    "http://10.230.12.157:5173",  // local network (phones on same WiFi)
-    "http://10.230.12.157:5176",
-  ],
+  origin: (origin, cb) => {
+    // Allow requests with no origin (mobile apps, curl, Postman)
+    if (!origin) return cb(null, true);
+    if (allowedOrigins.includes(origin)) return cb(null, true);
+    // Also allow any *.vercel.app subdomain (preview deployments)
+    if (/\.vercel\.app$/.test(origin)) return cb(null, true);
+    cb(new Error(`CORS: origin ${origin} not allowed`));
+  },
   credentials: true,
   exposedHeaders: ["Content-Type"],
 }));
