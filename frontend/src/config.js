@@ -1,5 +1,9 @@
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174";
+// Derive the current hostname so links work whether you browse
+// via localhost (on the PC) or via the network IP (from a phone).
+const HOST = typeof window !== "undefined" ? window.location.hostname : "localhost";
+
+export const API_URL = import.meta.env.VITE_API_URL || `http://${HOST}:5000`;
+export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || `http://${HOST}:5176`;
 
 // Money settings. Change DELIVERY_FEE to your real delivery price (in Birr).
 export const DELIVERY_FEE = 50;
