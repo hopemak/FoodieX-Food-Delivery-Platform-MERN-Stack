@@ -98,3 +98,21 @@
   flex-direction: column;
   gap: 2px;
 }
+
+/* Empty state when no reviews exist yet */
+.t-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  background: #fdf8f2;
+  border-radius: 20px;
+  border: 1.5px dashed #e0ceba;
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: center;
+}
+.t-empty-icon { font-size: 42px; }
+.t-empty-title { font-size: 18px; font-weight: 700; color: var(--brown); }
+.t-empty-text  { font-size: 14px; color: #9a826a; line-height: 1.6; }

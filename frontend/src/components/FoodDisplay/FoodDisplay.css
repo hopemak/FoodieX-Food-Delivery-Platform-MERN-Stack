@@ -86,3 +86,20 @@
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+/* ── Mobile ────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .food-display-list {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+    gap: 14px;
+  }
+  .food-display h2 { font-size: 20px; }
+}
+@media (max-width: 480px) {
+  .food-display-list {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px;
+  }
+  .food-item-name-rating p { font-size: 14px; }
+  .food-item-price { font-size: 16px !important; }
+  .food-item-info { padding: 12px; }
+}

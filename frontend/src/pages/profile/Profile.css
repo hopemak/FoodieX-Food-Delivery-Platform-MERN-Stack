@@ -262,3 +262,13 @@
 .referral-copy-btn:hover { background: var(--gold); color: var(--brown); }
 .referral-count { font-size: 14px; color: #2e7d4f; font-weight: 600; }
 .referral-used   { font-size: 13px; color: #9a826a; margin-top: 6px; }
+
+/* ── Mobile ────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .profile-page { margin: 24px auto 60px; padding: 0 12px; gap: 16px; }
+  .profile-card { padding: 22px 18px; }
+  .profile-form { padding: 20px; }
+  .profile-addresses { padding: 20px; }
+  .analytics-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .addr-card { flex-direction: column; align-items: flex-start; }
+}

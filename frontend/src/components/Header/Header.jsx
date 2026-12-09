@@ -3,16 +3,24 @@ import './Header.css';
 import axios from 'axios';
 import { API_URL } from '../../config';
 import { useLang } from '../../i18n/LanguageContext';
+import { useSettings } from '../../context/SettingsContext';
 import header_img from '../../assets/header_img.png';
 
 const Header = () => {
   const { t } = useLang();
-  const [avg, setAvg] = useState(null)
+  const settings = useSettings();
+  const [stats, setStats] = useState(null);
+
   useEffect(() => {
-    axios.get(`${API_URL}/api/service-ratings/stats`)
-      .then(res => { if (res.data.count > 0) setAvg(res.data.avgOverall) })
-      .catch(() => {})
-  }, [])
+    axios.get(`${API_URL}/api/dashboard/public`)
+      .then(res => setStats(res.data))
+      .catch(() => {});
+  }, []);
+
+  const ordersServed = stats ? stats.ordersServed.toLocaleString() : '—';
+  const avgRating = stats && stats.avgRating > 0 ? `${stats.avgRating} ★` : 'New!';
+  const deliveryTime = (settings.deliveryTime || '30 - 60 minutes').split('-')[0].trim();
+
   return (
     <div className='header' style={{ backgroundImage: `url(${header_img})` }}>
       <div className="header-contents">
@@ -23,15 +31,15 @@ const Header = () => {
         </a>
         <div className="header-stats">
           <div className="header-stat">
-            <span className="header-stat-number">2,400+</span>
+            <span className="header-stat-number">{ordersServed}</span>
             <span className="header-stat-label">Orders Served</span>
           </div>
           <div className="header-stat">
-            <span className="header-stat-number">{avg ? `${avg} ★` : 'New!'}</span>
+            <span className="header-stat-number">{avgRating}</span>
             <span className="header-stat-label">Avg Rating</span>
           </div>
           <div className="header-stat">
-            <span className="header-stat-number">30 min</span>
+            <span className="header-stat-number">{deliveryTime}</span>
             <span className="header-stat-label">Avg Delivery</span>
           </div>
         </div>

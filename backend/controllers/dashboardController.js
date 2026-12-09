@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Order from '../models/order.js'
 import Food from '../models/foodModel.js'
 import User from '../models/user.js'
@@ -66,3 +67,41 @@ export const getDashboardStats = async (req, res) => {
     res.status(500).json({ message: 'Server error' })
   }
 }
+
+// Public: real cafe stats for the landing page (no auth)
+export const getPublicStats = async (req, res) => {
+  try {
+    const [ordersServed, customers, ratingsAgg, foodRatingsAgg] = await Promise.all([
+      Order.countDocuments({ status: "delivered" }),
+      User.countDocuments({ isAdmin: false }),
+      Order.aggregate([
+        { $match: { status: { $ne: "cancelled" } } },
+        { $group: { _id: null, count: { $sum: 1 } } },
+      ]),
+      // average of food-review ratings (for a broader score)
+      (async () => {
+        const Review = mongoose.model("Review");
+        return Review.aggregate([{ $group: { _id: null, avg: { $avg: "$rating" } } }]);
+      })(),
+    ]);
+    // Service ratings average
+    let serviceAvg = 0;
+    try {
+      const SR = mongoose.model("ServiceRating");
+      const r = await SR.aggregate([{ $group: { _id: null, avg: { $avg: "$overall" } } }]);
+      serviceAvg = r[0]?.avg || 0;
+    } catch {}
+
+    const foodAvg = foodRatingsAgg[0]?.avg || 0;
+    const avg = serviceAvg > 0 ? (serviceAvg + foodAvg) / 2 : foodAvg;
+
+    res.json({
+      ordersServed: ratingsAgg[0]?.count || 0, // all non-cancelled orders ever placed
+      customers,
+      avgRating: avg > 0 ? Math.round(avg * 10) / 10 : 0,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};

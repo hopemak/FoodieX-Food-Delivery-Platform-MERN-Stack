@@ -1,12 +1,21 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import './About.css'
 import { CAFE } from '../../cafeInfo'
 import { useNavigate } from 'react-router-dom'
 import usePageTitle from '../../hooks/usePageTitle'
+import axios from 'axios'
+import { API_URL } from '../../config'
 
 const About = () => {
   usePageTitle('About Us');
   const navigate = useNavigate()
+  const [stats, setStats] = useState({ ordersServed: 0, avgRating: 0, customers: 0 })
+
+  useEffect(() => {
+    axios.get(`${API_URL}/api/dashboard/public`)
+      .then(res => setStats(res.data))
+      .catch(() => {})
+  }, [])
   return (
     <div className="about-page">
 
@@ -54,20 +63,16 @@ const About = () => {
         </div>
         <div className="about-story-stats">
           <div className="about-stat">
-            <span className="about-stat-number">2018</span>
-            <span className="about-stat-label">Year Founded</span>
+            <span className="about-stat-number">{stats.customers.toLocaleString()}+</span>
+            <span className="about-stat-label">Happy Customers</span>
           </div>
           <div className="about-stat">
-            <span className="about-stat-number">2,400+</span>
+            <span className="about-stat-number">{stats.ordersServed.toLocaleString()}</span>
             <span className="about-stat-label">Orders Served</span>
           </div>
           <div className="about-stat">
-            <span className="about-stat-number">4.9 ★</span>
+            <span className="about-stat-number">{stats.avgRating > 0 ? `${stats.avgRating} ★` : 'New'}</span>
             <span className="about-stat-label">Customer Rating</span>
-          </div>
-          <div className="about-stat">
-            <span className="about-stat-number">30 min</span>
-            <span className="about-stat-label">Avg Delivery</span>
           </div>
         </div>
       </div>

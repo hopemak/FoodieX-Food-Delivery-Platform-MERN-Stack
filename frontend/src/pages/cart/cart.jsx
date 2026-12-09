@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { formatBirr, API_URL } from '../../config'
 import { useLang } from '../../i18n/LanguageContext'
 import usePageTitle from '../../hooks/usePageTitle'
+import header_img from '../../assets/header_img.png'
 import axios from 'axios'
 
 const Cart = ({ setShowLogin }) => {
@@ -60,8 +61,8 @@ const Cart = ({ setShowLogin }) => {
         <div className="cart-login-card">
           <div className="cart-login-image">
             <img
-              src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&auto=format"
-              alt="Delicious Food"
+              src={header_img}
+              alt="Fresh food from our kitchen"
             />
           </div>
           <div className="cart-login-content">
