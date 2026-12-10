@@ -52,6 +52,9 @@ const globalLimiter = rateLimit({
 });
 app.use(globalLimiter);
 
+// Render sits behind a proxy: trust it so rate limits count each visitor, not the proxy
+app.set("trust proxy", 1);
+
 // Stricter limiter for auth: 30 attempts / 15 min per IP
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
