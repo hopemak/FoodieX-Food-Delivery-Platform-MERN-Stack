@@ -16,14 +16,8 @@ export const notifyUser = (userId, data) => {
   clients.forEach(res => { try { res.write(payload); } catch {} });
 };
 
-// Kitchen display clients — broadcast to all connected kitchen screens
-const kitchenClients = new Set();
-
-export const notifyKitchen = (data) => {
-  if (kitchenClients.size === 0) return;
-  const payload = `data: ${JSON.stringify(data)}\n\n`;
-  kitchenClients.forEach(res => { try { res.write(payload); } catch {} });
-};
+import { notifyKitchen as _notifyKitchen, addKitchenClient, removeKitchenClient } from "../services/kitchenBroadcast.js";
+export const notifyKitchen = _notifyKitchen;
 
 // Fallback if no Settings document exists yet
 const FALLBACK_ZONES = { z1: 50, z2: 80, z3: 120 };
@@ -533,7 +527,7 @@ export const kitchenStream = (req, res) => {
   res.setHeader("X-Accel-Buffering", "no");
   res.flushHeaders();
 
-  kitchenClients.add(res);
+  addKitchenClient(res);
 
   // Send current active orders immediately on connect
   Order.find({
@@ -559,6 +553,6 @@ export const kitchenStream = (req, res) => {
 
   req.on("close", () => {
     clearInterval(hb);
-    kitchenClients.delete(res);
+    removeKitchenClient(res);
   });
 };

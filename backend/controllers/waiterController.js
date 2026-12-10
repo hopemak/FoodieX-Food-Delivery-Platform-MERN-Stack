@@ -1,6 +1,6 @@
 import Order from "../models/order.js";
 import Table from "../models/table.js";
-import { notifyKitchen } from "./orderController.js";
+import { notifyKitchen } from "../services/kitchenBroadcast.js";
 
 // Waiter: get all dine-in orders that are active (not delivered/cancelled)
 export const getTableOrders = async (req, res) => {
