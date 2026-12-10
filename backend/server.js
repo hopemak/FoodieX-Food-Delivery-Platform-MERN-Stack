@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import foodRouter from "./routes/foodRoutes.js";
 import userRouter from "./routes/userRoutes.js";
@@ -111,7 +112,11 @@ const uploadsDir = process.env.NODE_ENV === "production" ? "/tmp/uploads" : "upl
 app.use("/images", express.static(uploadsDir));
 
 app.get("/", (req, res) => {
-  res.send("API Working");
+  res.json({
+    status: "API Working",
+    db: mongoose.connection.readyState === 1 ? "connected" : `not connected (${["disconnected", "connected", "connecting", "disconnecting"][mongoose.connection.readyState] || "unknown"})`,
+    dbUriHost: (() => { try { return new URL(process.env.MONGODB_URI).hostname; } catch { return "MONGODB_URI not set"; } })(),
+  });
 });
 
 app.listen(port, "0.0.0.0", () => {
