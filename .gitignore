@@ -12,3 +12,6 @@ nul
 # Runtime log files
 *.log
 backend/server.log
+
+.vercel
+.env*
