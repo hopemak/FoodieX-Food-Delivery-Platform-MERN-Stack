@@ -5,9 +5,12 @@ import { protect, admin } from "../middleware/authMiddleware.js";
 
 const foodRouter = express.Router();
 
-// Image Storage
+// Image Storage — use /tmp in production (Render has read-only filesystem)
+const uploadDir = process.env.NODE_ENV === "production" ? "/tmp/uploads" : "uploads";
+try { (await import("fs")).mkdirSync(uploadDir, { recursive: true }); } catch {}
+
 const storage = multer.diskStorage({
-    destination: "uploads",
+    destination: uploadDir,
     filename: (req, file, cb) => {
         return cb(null, `${Date.now()}${file.originalname}`);
     }

@@ -104,7 +104,8 @@ app.use("/api/addresses", addressRouter);
 app.use("/api/service-ratings", serviceRatingRouter);
 app.use("/api/waiter", waiterRouter);
 app.use("/api/tables", tableRouter);
-app.use("/images", express.static("uploads"));
+const uploadsDir = process.env.NODE_ENV === "production" ? "/tmp/uploads" : "uploads";
+app.use("/images", express.static(uploadsDir));
 
 app.get("/", (req, res) => {
   res.send("API Working");
