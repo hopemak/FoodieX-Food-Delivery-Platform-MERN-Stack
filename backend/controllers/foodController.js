@@ -40,7 +40,7 @@ export const listFood = async (req, res) => {
         res.json({ success: true, data: foods })
     } catch (error) {
         console.log(error);
-        res.json({ success: false, message: "Error fetching food list", dbError: String(error?.message || error).slice(0, 300) })
+        res.json({ success: false, message: "Error fetching food list" })
     }
 }
 
