@@ -21,6 +21,8 @@ import waiterRouter from "./routes/waiterRoutes.js";
 import tableRouter from "./routes/tableRoutes.js";
 import { errorHandler } from "./middleware/errorMiddleware.js";
 
+import { mkdirSync } from "fs";
+
 dotenv.config();
 
 // Warn loudly if the JWT secret is still the default placeholder
@@ -31,8 +33,11 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith("change_this"))
 
 connectDB();
 
+// Ensure uploads directory exists (required by multer in production)
+try { mkdirSync("uploads", { recursive: true }); } catch {}
+
 const app = express();
-const port = process.env.PORT || 5000;
+const port = process.env.PORT || 10000; // Render uses dynamic PORT env var
 
 app.use(express.json({ limit: "10kb" }));
 
@@ -105,8 +110,8 @@ app.get("/", (req, res) => {
   res.send("API Working");
 });
 
-app.listen(port, () => {
-  console.log(`Server Started on http://localhost:${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Server Started on port ${port}`);
 });
 
 app.use(errorHandler);
