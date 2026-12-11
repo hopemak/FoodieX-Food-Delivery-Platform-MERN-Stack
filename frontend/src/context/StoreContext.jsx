@@ -36,6 +36,14 @@ const StoreContextProvider = (props) => {
   const [food_list, setFoodList] = useState(static_food_list);
   const [foodLoading, setFoodLoading] = useState(true);
 
+  // Keep Render's free-tier backend warm — ping every 10 minutes to avoid 50s cold starts
+  useEffect(() => {
+    const ping = () => axios.get(`${API_URL}/`).catch(() => {});
+    ping();
+    const id = setInterval(ping, 10 * 60 * 1000);
+    return () => clearInterval(id);
+  }, []);
+
   useEffect(() => {
     axios.get(`${API_URL}/api/food/list`)
       .then((res) => {
