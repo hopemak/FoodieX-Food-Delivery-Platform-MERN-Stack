@@ -108,6 +108,8 @@ app.use("/api/addresses", addressRouter);
 app.use("/api/service-ratings", serviceRatingRouter);
 app.use("/api/waiter", waiterRouter);
 app.use("/api/tables", tableRouter);
+// Committed images (permanent, survives deploys) take priority; user-uploaded go to /tmp/uploads
+app.use("/images", express.static("public/images"));
 const uploadsDir = process.env.NODE_ENV === "production" ? "/tmp/uploads" : "uploads";
 app.use("/images", express.static(uploadsDir));
 
