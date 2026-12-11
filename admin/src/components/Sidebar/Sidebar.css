@@ -1,9 +1,13 @@
 .sidebar{
 width: 18%;
 min-height: 100vh;
+height: 100%;
 border: 1.5px solid #a9a9a9;
 border-top: 0;
 font-size: max(1px, 0.9rem);
+position: sticky;
+top: 0;
+align-self: flex-start;
 }
 .sidebar-options{
 padding-top: 50px;

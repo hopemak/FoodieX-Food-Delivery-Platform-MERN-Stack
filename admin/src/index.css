@@ -21,6 +21,8 @@ hr{
 }
 .app-content{
   display: flex;
+  align-items: flex-start;
+  min-height: calc(100vh - 70px);
 }
 .flex-col {
     display: flex;
@@ -35,11 +37,6 @@ hr{
     cursor: pointer;
 }
 
-/* Ensure the layout actually has space */
-.app-content {
-    display: flex;
-    align-items: start;
-}
 /* ===== Lewi admin theme: coffee brown & cream ===== */
 :root {
   --brown: #3b2418;
